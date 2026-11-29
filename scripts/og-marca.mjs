@@ -27,7 +27,8 @@ const html = `<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><sty
   body { width: 1200px; height: 630px; overflow: hidden; background: #F4EFE9; color: #3E5266;
     display: grid; grid-template-columns: 660px 1fr; font-family: "Montserrat"; }
   .texto { padding: 64px 0 56px 72px; display: flex; flex-direction: column; }
-  .marca { font: 40px "Playfair Display"; letter-spacing: 1px; color: #3E5266; }
+  .marca { font: 40px "Playfair Display"; letter-spacing: 1px; color: #2B2A28; }
+  .marca em { color: #3E5266; }
   .filete { width: 56px; height: 2px; background: #B79A6B; margin: 40px 0 28px; }
   h1 { font: 58px/1.08 "Playfair Display"; color: #2B2A28; font-weight: 400; }
   h1 em { color: #3E5266; }
@@ -39,7 +40,7 @@ const html = `<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><sty
   .cel--2 { left: 286px; top: 28px; }
 </style></head><body>
   <div class="texto">
-    <p class="marca">ramostudio</p>
+    <p class="marca">ramo<em>studio</em></p>
     <span class="filete"></span>
     <h1>Tus invitados confirman en un toque. <em>Tú ves quién va.</em></h1>
     <p class="datos">Invitaciones digitales · Desde $800 MXN · Lista en 3 a 5 días</p>
