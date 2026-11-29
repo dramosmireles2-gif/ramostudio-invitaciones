@@ -100,6 +100,10 @@ publica.
   tipografía, componentes). No inventar paleta ni tipografías propias si el design
   system ya las define. Los tokens van en `src/styles/tokens.css`.
 - Antes de diseñar o revisar una pantalla, usar la skill `direccion-arte-ramostudio`.
+- **Logo v1 (29 nov 2026):** wordmark «ramo» + «studio» en itálica pizarra (`wordmark()` de
+  `src/lib/ui.js`) y sello «rs» afinado. Los SVG oficiales, con letras en trazos, están en
+  `public/marca/`; los iconos salen de ahí con `npm run iconos`. Bajo 48 px se usa
+  `ramostudio-sello-chico.svg` (sin filete). El lema nunca va en dorado sobre crema.
 - Las pantallas se implementan una por una a partir del diseño enviado desde Claude Design.
 - La invitación se diseña primero para celular (la mayoría la abre desde WhatsApp).
 - **El panel se viste con la paleta de su invitación** (`tema.colores` y fuentes, vía
@@ -144,6 +148,7 @@ invitacion/index.html      Invitación (plantilla de /<slug>/; respaldo ?e=<slug
 panel/index.html           Login simulado
 panel/app.html             Panel de novios
 public/fonts/              Fuentes autoalojadas
+public/marca/              SVG oficiales del logo (sello, sello chico, wordmark, horizontal)
 public/CNAME               ramostudio.com.mx (GitHub Pages)
 src/config.js              Dominios (demo y clientes) y constantes de la demo
 src/data/                  ÚNICO acceso a datos (index.js = API, store.local.js)
@@ -165,6 +170,7 @@ src/panel/views/           resumen, familias, mesas, mensajes, regalos, activida
 - `npm run portafolio [-- <slug>]`: capturas (390x844 a 3x) y video del sobre de cada
   invitación del portafolio de la web en `portafolio/<slug>/` (nunca confirma ni escribe)
 - `npm run og:marca`: arma `public/og-ramostudio.jpg` (vista previa de la web de marca)
+- `npm run iconos`: favicon.ico, icono-32/192/512 y apple-touch-icon desde `public/marca/`
 - `npm test`: pruebas de Playwright (`tests/`) en Android, iPhone y el panel en
   computadora, más la seguridad entre familias (`tests/rls.spec.js`: las migraciones de
   `supabase/migrations/` en PGlite, en memoria, sin tocar Supabase). Correrlas antes de
