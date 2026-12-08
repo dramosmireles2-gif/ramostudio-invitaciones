@@ -10,13 +10,16 @@
       "hora": "16:00",
       "zonaHoraria": "America/Monterrey",
       "ciudad": "",
-      "fechaLimiteRsvpDiasAntes": 7,
+      "fechaLimiteRsvpDiasAntes": 6,
       "textos": {
         "etiqueta": "Baby shower",
         "intro": "Acompáñanos a celebrar la llegada de",
         "sedes": "Te esperamos en",
         "anfitriones": "los papás de Nancy Emilia",
-        "mensaje": "en el baby shower de Nancy Emilia"
+        "mensaje": "en el baby shower de Nancy Emilia",
+        "rsvpNombre": "Tu nombre",
+        "rsvpEjemplo": "Ana Hernández",
+        "rsvpError": "Escribe tu nombre."
       },
       "og": {
         "titulo": "Baby shower de Nancy Emilia",
@@ -101,9 +104,17 @@
         "cuenta",
         "evento",
         "calendario",
+        "vestimenta",
         "rsvp",
+        "regalos",
         "pie"
-      ]
+      ],
+      "lluviaDeSobres": true,
+      "fraseSobres": "Tu compañía es nuestro mejor regalo. Si deseas tener un detalle con Nancy Emilia, habrá una lluvia de sobres el día del baby shower.",
+      "vestimenta": {
+        "codigo": "Colores claros"
+      },
+      "_nota_respuestas": "Respuestas de la clienta (vía David, 08/12/2026): invitan los papás de Nancy Emilia; confirmar antes del 20 dic; enlace general (pocas familias con 2+ pases, esas con enlace personal); lluvia de sobres; colores claros; sin foto. La frase de sobres la redactamos nosotros."
     }
   ],
   "familias": [],

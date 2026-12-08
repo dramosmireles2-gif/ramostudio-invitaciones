@@ -11,8 +11,11 @@ export const mayuscula = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
 // panelDe: "Su panel de …"; mensaje: lo que dice el WhatsApp con el enlace
 // ("…que nos acompañen en nuestra boda el 26/12/2026").
+// Sin enlace personal, quien confirma escribe su nombre (por familia o por persona).
+const RSVP = { rsvpNombre: 'Nombre de su familia', rsvpEjemplo: 'Familia Hernández', rsvpError: 'Escriban el nombre de su familia.' };
+
 export function textos(evento) {
-  const base = { ...POR_TIPO.boda, ...(POR_TIPO[evento?.tipo] ?? {}) };
+  const base = { ...RSVP, ...POR_TIPO.boda, ...(POR_TIPO[evento?.tipo] ?? {}) };
   const anfitriones = evento?.anfitriones?.length ? evento.anfitriones.join(' y ') : base.anfitriones;
   return { ...base, anfitriones, ...(evento?.textos ?? {}) };
 }

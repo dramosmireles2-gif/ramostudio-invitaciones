@@ -30,8 +30,16 @@ test('confirmar sin enlace personal: gracias de los papás', async ({ page }) =>
   await page.goto(`/${SLUG}/`);
   await abrirSobre(page);
   await page.getByRole('link', { name: 'Confirma aquí' }).click();
-  await page.getByLabel('Nombre de su familia').fill('Familia Prueba Abejas');
+  await page.getByLabel('Tu nombre').fill('Ana Prueba Abejas');
   await page.getByRole('button', { name: 'Una persona más' }).click();
   await page.getByRole('button', { name: 'Confirmar asistencia' }).click();
   await expect(page.locator('#confirmar')).toContainText('Los papás de Nancy Emilia ya saben que van 2 personas');
+});
+
+test('lluvia de sobres, colores claros y confirmar antes del 20 de diciembre', async ({ page }) => {
+  await page.goto(`/${SLUG}/`);
+  await abrirSobre(page);
+  await expect(page.locator('.vestimenta__codigo')).toHaveText('Colores claros');
+  await expect(page.locator('.regalos h2')).toHaveText('Lluvia de sobres');
+  await expect(page.locator('.rsvp__limite')).toContainText('20 de diciembre');
 });
