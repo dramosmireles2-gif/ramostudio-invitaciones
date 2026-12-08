@@ -15,3 +15,6 @@
 /* Bodoni Moda: variable (pesos 400–600 y tamaño óptico), subconjunto latino (incluye ñ, acentos, ¿ ¡). */
 @font-face { font-family: "Bodoni Moda"; src: url("/fonts/BodoniModa-Variable-latin.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bodoni Moda"; src: url("/fonts/BodoniModa-Italic-Variable-latin.woff2") format("woff2"); font-weight: 400 600; font-style: italic; font-display: swap; }
+/* Cormorant Garamond: variable (pesos 300–700), subconjunto latino. La serif de invitaciones de acuarela (baby shower de Nancy Emilia). */
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/CormorantGaramond-Variable-latin.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/CormorantGaramond-Italic-Variable-latin.woff2") format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; }

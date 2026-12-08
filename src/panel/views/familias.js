@@ -5,6 +5,7 @@
 import { enlaceFamilia, enlaceWhatsApp } from '../../lib/links.js';
 import { fechaNumerica } from '../../lib/fechas.js';
 import { html, crudo } from '../../lib/dom.js';
+import { textos } from '../../lib/textos.js';
 import {
   goldRule, statusTag, guestRow, chips, paperNote, abrirBottomSheet, abrirConfirmacion, toast, plural,
 } from '../../lib/ui.js';
@@ -440,7 +441,8 @@ export async function montar(destino, ctx) {
 }
 
 function mensajeInvitacion(evento, familia, enlace) {
-  return `Hola, ${familia.nombre}. Somos ${evento.anfitriones.join(' y ')} y nos encantaría que nos acompañen `
-    + `en nuestra boda el ${fechaNumerica(evento.fecha, { zona: evento.zonaHoraria })}. `
+  const t = textos(evento);
+  return `Hola, ${familia.nombre}. Somos ${t.anfitriones} y nos encantaría que nos acompañen `
+    + `${t.mensaje} el ${fechaNumerica(evento.fecha, { zona: evento.zonaHoraria })}. `
     + `Esta es su invitación personal; ahí mismo pueden confirmar: ${enlace}`;
 }

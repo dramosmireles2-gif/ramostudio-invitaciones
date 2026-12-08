@@ -1,5 +1,6 @@
 // "Agregar al calendario": Google Calendar en Android y escritorio; en iPhone
 // y iPad, un archivo .ics que abre el calendario del teléfono.
+import { textos } from './textos.js';
 const DURACION_HORAS = 6;
 
 // 2026-12-05T00:00:00.000Z → 20261205T000000Z
@@ -40,7 +41,7 @@ function descargarIcs(evento) {
     'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: `boda-${evento.slug}.ics` });
+  const a = Object.assign(document.createElement('a'), { href: url, download: `${textos(evento).archivo}-${evento.slug}.ics` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

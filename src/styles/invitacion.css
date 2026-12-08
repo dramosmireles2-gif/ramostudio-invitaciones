@@ -257,6 +257,73 @@ body.con-sobre { overflow: hidden; }
 .portada--hoja .portada__fecha { font-size: 20px; }
 .portada--hoja + .cuenta { padding-top: 36px; }
 
+
+/* Portada "acuarela" (ver adornos.js): la invitación impresa del cliente hecha
+   página. Medidas en cqw (ancho de la portada) para que el acomodo sea el mismo
+   en cualquier celular, como en su diseño. */
+body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-papel); background-size: 640px auto; background-blend-mode: multiply; }
+.portada--acuarela {
+  container-type: inline-size; position: relative; overflow: hidden;
+  min-height: max(100svh, 150cqw); display: flex; flex-direction: column;
+}
+.acuarela { position: absolute; inset: 0; pointer-events: none; }
+.acuarela img { display: block; max-width: none; }
+.acuarela__ramo { position: absolute; width: 34cqw; height: auto; }
+.acuarela__ramo--izq { top: -7cqw; left: -5cqw; transform: rotate(160deg); }
+.acuarela__ramo--der { top: -7cqw; right: -5cqw; transform: scaleX(-1) rotate(160deg); }
+.acuarela__ramo--medio-izq { bottom: 40cqw; left: -13cqw; width: 30cqw; transform: rotate(38deg); }
+.acuarela__ramo--medio-der { bottom: 46cqw; right: -12cqw; width: 30cqw; transform: scaleX(-1) rotate(38deg); }
+.acuarela__pradera { position: absolute; left: -4cqw; bottom: -22cqw; width: 108cqw; height: auto; }
+.acuarela__panal { position: absolute; fill: none; stroke: var(--ev-rosa, var(--ev-accent)); stroke-width: 1.6; opacity: .75; height: auto; }
+.acuarela__panal--izq { left: -9cqw; top: 18cqw; width: 25cqw; }
+.acuarela__panal--der { right: -9cqw; top: 31cqw; width: 26cqw; }
+.acuarela__abeja { position: absolute; display: block; animation: zumbar 3.4s ease-in-out infinite alternate; }
+.acuarela__abeja img { width: 100%; height: auto; }
+.acuarela__abeja--1 { top: 3cqw; right: 9cqw; width: 15cqw; animation-duration: 2.6s; }
+.acuarela__abeja--2 { top: 54cqw; left: 5cqw; width: 22cqw; animation-delay: -1.1s; }
+.acuarela__abeja--3 { top: 79cqw; right: 2cqw; width: 30cqw; animation-delay: -2s; }
+.acuarela__abeja--4 { bottom: 22cqw; left: 3cqw; width: 30cqw; animation-delay: -.6s; animation-duration: 3s; }
+@keyframes zumbar {
+  0% { transform: translate(0, 0) rotate(-3deg); }
+  35% { transform: translate(1.6cqw, -1.8cqw) rotate(2deg); }
+  70% { transform: translate(-1cqw, -.6cqw) rotate(-1deg); }
+  100% { transform: translate(.8cqw, 1.4cqw) rotate(3deg); }
+}
+.portada--acuarela .portada__texto {
+  position: relative; z-index: 1; flex: 1; gap: 0; justify-content: flex-start;
+  padding: 7cqw 8cqw 54cqw;
+}
+.portada__tipo {
+  font-family: var(--ev-font-title); font-size: 7.4cqw; letter-spacing: .26em; text-indent: .26em;
+  text-transform: uppercase; color: var(--ev-text); line-height: 1.1;
+}
+.portada__intro { margin-top: 20cqw; font-family: var(--ev-font-title); font-style: italic; font-size: 4.3cqw; letter-spacing: .04em; color: var(--ev-text); }
+.portada--acuarela .portada__nombres { margin-top: 4cqw; font-size: 15cqw; color: var(--ev-nombre-color, var(--ev-text)); }
+.portada__nombres--imagen { width: 82cqw; }
+.acuarela__nombre { display: block; width: 100%; height: auto; }
+.portada--acuarela .portada__fecha {
+  margin-top: 8cqw; font-family: var(--ev-font-title); font-size: 8.4cqw; letter-spacing: .24em; text-indent: .24em;
+  color: var(--ev-rosa, var(--ev-accent)); line-height: 1.1;
+}
+.portada__hora { font-family: var(--ev-font-title); font-size: 6.4cqw; color: var(--ev-text-2); line-height: 1.3; }
+.portada__sede { margin-top: 5cqw; font-family: var(--ev-font-title); font-style: italic; font-size: 5.6cqw; color: var(--ev-sede-color, var(--ev-text-2)); }
+.portada__botones { display: flex; flex-direction: column; align-items: center; gap: 3.4cqw; margin-top: 3.6cqw; }
+.pildora {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 48cqw; min-height: 46px; padding: 0 28px;
+  border-radius: 999px; background: linear-gradient(180deg, #FFF1EC, var(--ev-action) 55%, color-mix(in srgb, var(--ev-action) 88%, #C9988A));
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ev-action) 60%, #8E6A5E), 0 6px 14px rgba(112, 74, 50, .18);
+  font-family: var(--ev-font-title); font-size: 17px; color: var(--ev-on-action); text-decoration: none;
+}
+.pildora:first-child { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.pildora:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--ev-action) 60%, #8E6A5E); }
+.pildora:focus-visible { outline: 2px solid var(--ev-text); outline-offset: 3px; }
+.invitacion--abierta .portada--acuarela .portada__texto > :nth-child(6) { animation-delay: 1560ms; }
+.invitacion--abierta .portada--acuarela .portada__texto > :nth-child(7) { animation-delay: 1640ms; }
+.invitacion--abierta .portada--acuarela .portada__texto > :nth-child(8) { animation-delay: 1720ms; }
+.sobre__nombres .acuarela__nombre, .sobre__hoja-nombres .acuarela__nombre { width: min(240px, 72vw); margin: 0 auto; }
+.pie__nombres .acuarela__nombre { width: 220px; margin: 0 auto; }
+.pie__pradera { display: block; width: calc(100% + 48px); max-width: none; height: auto; margin: 16px -24px calc(-40px - env(safe-area-inset-bottom)); }
+
 /* Cuenta regresiva --------------------------------------------------------- */
 .cuenta { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 24px 40px; }
 .cuenta__numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 360px; }
@@ -487,6 +554,6 @@ body.con-sobre { overflow: hidden; }
   .sobre--abriendo { opacity: 0; }
   .sobre__carta, .sobre__punto, .invitacion--abierta .portada__texto > * { animation: none; }
   .calendario__circulo path { stroke-dashoffset: 0; transition: none; }
-  .fondo-sombras { animation: none; }
+  .fondo-sombras, .acuarela__abeja { animation: none; }
   .musica__barras i { animation: none; }
 }

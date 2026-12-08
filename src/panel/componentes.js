@@ -3,6 +3,7 @@ import { enlaceFamilia, enlaceWhatsApp } from '../lib/links.js';
 import { diaRelativo, fechaNumerica, hora } from '../lib/fechas.js';
 import { html, crudo } from '../lib/dom.js';
 import { abrirBottomSheet, statusTag, toast, plural } from '../lib/ui.js';
+import { textos } from '../lib/textos.js';
 
 const ETIQUETA_ACTIVIDAD = {
   apertura: ['vio', 'Abrió'],
@@ -45,7 +46,7 @@ export function actividadLista(items, zona) {
 const abiertas = new Set();
 
 function mensajeRecordatorio(evento, familia) {
-  const novios = evento.anfitriones.join(' y ');
+  const novios = textos(evento).anfitriones;
   const limite = evento.fechaLimiteRsvp
     ? ` ¿Nos confirman antes del ${fechaNumerica(evento.fechaLimiteRsvp, { zona: evento.zonaHoraria })}?`
     : ' ¿Nos confirman?';

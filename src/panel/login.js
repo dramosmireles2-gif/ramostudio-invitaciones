@@ -8,6 +8,7 @@ import { esDemo } from './demo.js';
 import { aplicarTemaPanel } from '../lib/theme.js';
 import { html, crudo } from '../lib/dom.js';
 import { goldRule, waxSeal, wordmark, statusTag } from '../lib/ui.js';
+import { textos } from '../lib/textos.js';
 
 const app = document.getElementById('app');
 
@@ -36,7 +37,7 @@ app.innerHTML = html`
   <div class="login">
     <header class="login__marca">
       ${crudo(waxSeal(tema.monograma, 96))}
-      <div class="label">Su panel de boda</div>
+      <div class="label">Su panel de ${textos(evento).panelDe}</div>
       <h1 class="t-script login__nombres">${evento.titulo}</h1>
       ${crudo(goldRule({ ornament: true, width: '50%' }))}
     </header>
@@ -84,7 +85,7 @@ function pasoContrasena() {
   hoja.innerHTML = html`
     <form class="login__form" novalidate>
       <h2 class="t-h2">Entren a su panel</h2>
-      <p class="t-body">Escriban la contraseña de su boda. Ya dentro, este teléfono la recuerda hasta que cierren sesión.</p>
+      <p class="t-body">Escriban la contraseña de su ${textos(evento).panelDe}. Ya dentro, este teléfono la recuerda hasta que cierren sesión.</p>
       <input type="text" name="usuario" autocomplete="username" value="${evento.slug}" hidden />
       <div class="field">
         <label class="field__label" for="login-contrasena">Contraseña</label>

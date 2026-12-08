@@ -11,6 +11,7 @@
 import { fechaInvitacion } from '../../lib/fechas.js';
 import { enlaceWhatsApp, rutaAvisoPrivacidad } from '../../lib/links.js';
 import { html, crudo } from '../../lib/dom.js';
+import { textos, mayuscula } from '../../lib/textos.js';
 
 const MAX_SIN_FAMILIA = 10;
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -42,7 +43,7 @@ export function montar(contenedor, { evento, familia, data }) {
   contenedor.className = 'rsvp';
   contenedor.id = 'confirmar';
   const porWhatsApp = evento.rsvp?.modo === 'whatsapp';
-  const novios = evento.anfitriones?.join(' y ') ?? 'Los novios';
+  const novios = mayuscula(textos(evento).anfitriones);
   const maximo = familia?.pasesAsignados ?? MAX_SIN_FAMILIA;
   let personas = familia?.rsvp?.estado === 'confirmado' ? familia.rsvp.pasesConfirmados : (familia?.pasesAsignados ?? 1);
   const limite = evento.fechaLimiteRsvp

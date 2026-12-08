@@ -1,0 +1,114 @@
+{
+  "_nota": "EVENTO REAL. Baby shower de Nancy Emilia, plan Esencial (pagado el 08/12/2026). Diseño de la clienta (PDF de Canva, acuarela con abejas y panal) trasladado a la invitación: su arte está en fotos/ (sacado de su PDF). POR CONFIRMAR con David: dirección y ciudad del club, quién invita (textos.anfitriones), fecha límite, regalos/vestimenta. Sin invitados: los captura la clienta desde el panel.",
+  "eventos": [
+    {
+      "id": "evt_nancy_emilia",
+      "slug": "nancy-emilia",
+      "tipo": "babyshower",
+      "titulo": "Nancy Emilia",
+      "fecha": "2026-12-26T22:00:00.000Z",
+      "hora": "16:00",
+      "zonaHoraria": "America/Monterrey",
+      "ciudad": "",
+      "fechaLimiteRsvpDiasAntes": 7,
+      "textos": {
+        "etiqueta": "Baby shower",
+        "intro": "Acompáñanos a celebrar la llegada de",
+        "sedes": "Te esperamos en",
+        "anfitriones": "los papás de Nancy Emilia",
+        "mensaje": "en el baby shower de Nancy Emilia"
+      },
+      "og": {
+        "titulo": "Baby shower de Nancy Emilia",
+        "descripcion": "Sábado 26 de diciembre, 4 pm · Club Deportivo Colinas. Abre tu invitación y confirma tu asistencia."
+      },
+      "sedes": [
+        {
+          "id": "recepcion",
+          "tipo": "Sábado 26 de diciembre",
+          "nombre": "Club Deportivo Colinas",
+          "direccion": "",
+          "hora": "16:00",
+          "mapaUrl": "https://maps.app.goo.gl/xehegWxNo8ww4bZR8",
+          "coordenadas": null
+        }
+      ],
+      "itinerario": [],
+      "tema": {
+        "_nota": "Paleta de su invitación: papel lila con textura, rosa de la fecha, café del nombre, tinta gris azulada y botones durazno como sus píldoras. Arte (ramo, pradera, abejas, nombre) en eventos/nancy-emilia/fotos/.",
+        "clave": "nancy-emilia-acuarela",
+        "acento": "#C46A8B",
+        "monograma": "NE",
+        "colores": {
+          "bg": "#EBD9E5",
+          "surface": "#F6EEF3",
+          "surface2": "#E2CADB",
+          "line": "rgba(112, 74, 50, .18)",
+          "text": "#2E3943",
+          "text2": "#565B65",
+          "accent": "#B85F80",
+          "action": "#FBE3DB",
+          "onAction": "#2E3943",
+          "band": "#E2CADB",
+          "onBand": "#2E3943",
+          "onBand2": "#565B65",
+          "envelope": "#E4CDDD",
+          "liner": "#F6EEF3",
+          "liner2": "#E291AE",
+          "seal": "#E291AE",
+          "onSeal": "#FFFFFF",
+          "card": "#F6EEF3"
+        },
+        "fuentes": {
+          "title": "Cormorant Garamond",
+          "script": "Great Vibes",
+          "data": "Montserrat"
+        },
+        "variables": {
+          "nombre-color": "#704A32",
+          "rosa": "#D9829F",
+          "sede-color": "#797A49",
+          "hilo": "rgba(226, 145, 174, .55)",
+          "hilo-sobre": "#E291AE",
+          "sello-chico": "#E291AE"
+        },
+        "portada": "acuarela"
+      },
+      "adornos": {
+        "papel": "papel.jpg",
+        "ramo": "ramo.webp",
+        "pradera": "pradera.webp",
+        "abejas": [
+          "abeja-1.webp",
+          "abeja-2.webp",
+          "abeja-3.webp",
+          "abeja-1.webp"
+        ],
+        "panal": true,
+        "nombre": {
+          "src": "nombre.webp",
+          "ancho": 963,
+          "alto": 256
+        }
+      },
+      "rsvp": {
+        "modo": "panel",
+        "respaldo": "whatsapp",
+        "telefono": null
+      },
+      "secciones": [
+        "portada",
+        "cuenta",
+        "evento",
+        "calendario",
+        "rsvp",
+        "pie"
+      ]
+    }
+  ],
+  "familias": [],
+  "mesas": [],
+  "mensajes": [],
+  "regalos": [],
+  "actividad": []
+}

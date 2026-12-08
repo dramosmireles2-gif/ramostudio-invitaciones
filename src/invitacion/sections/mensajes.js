@@ -1,12 +1,13 @@
 // Unas palabras para los novios: se guardan con data.enviarMensaje y las leen
 // en su panel (Más → Mensajes de sus invitados).
 import { html, crudo } from '../../lib/dom.js';
+import { textos } from '../../lib/textos.js';
 
 const MAX = 500;
 
 export function montar(contenedor, { evento, familia, data }) {
   contenedor.className = 'mensajes';
-  const novios = evento.anfitriones?.join(' y ') ?? 'los novios';
+  const novios = evento.anfitriones?.length ? evento.anfitriones.join(' y ') : textos(evento).anfitriones.toLowerCase();
   contenedor.innerHTML = html`
     <h2 class="ev-titulo">Unas palabras para ${novios}</h2>
     <form class="mensajes__form" novalidate>

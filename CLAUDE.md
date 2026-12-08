@@ -111,10 +111,17 @@ publica.
   orden), `tema` (colores, fuentes, `variables` → `--ev-*`, `portada: "hoja"`, `frase: "cita"`, `vestimenta: "sombrero"`, `fondo: "sombras"`), `fotos` (portada,
   intermedia), `rsvp.modo: "whatsapp"` (respaldo sin backend) y `creditoFotos`. Las
   secciones de `src/invitacion/sections/` son las mismas para todos.
+- **Otros tipos de evento** (`tipo`: `boda`, `xv`, `babyshower`): los textos que cambian
+  ("Nos casamos", "Ceremonia y recepción", "los novios", el WhatsApp del panel…) salen de
+  `src/lib/textos.js` y cada evento los ajusta en `evento.textos`. Un evento con un solo lugar
+  (sede `ceremonia` o `recepcion`) se edita en el panel como "Lugar".
+- **Portada "acuarela"** (`tema.portada: "acuarela"` + `evento.adornos`): cuando el cliente
+  trae su propia invitación (p. ej. de Canva), su arte (ramo, pradera, abejas, panal, el nombre
+  en su letra, papel) va en `fotos/` y `src/invitacion/adornos.js` lo acomoda como su diseño.
 - **Música sin derechos no se sube** (repo y sitio públicos): `evento.musica` puede ser
   `{ src }` (audio propio o con licencia) o `{ youtube: <id del video oficial> }` (sección
   "cancion" con el reproductor de YouTube a la vista). `eventos/*/musica/` está en .gitignore.
-- **Fuentes autoalojadas** en `public/fonts/` (Playfair Display, Montserrat, Great Vibes, Bodoni Moda;
+- **Fuentes autoalojadas** en `public/fonts/` (Playfair Display, Montserrat, Great Vibes, Bodoni Moda, Cormorant Garamond;
   licencia OFL) y declaradas con `@font-face` en `src/styles/base.css`. No cargar fuentes
   desde Google Fonts ni otros CDN.
 
