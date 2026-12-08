@@ -42,7 +42,7 @@ function leerEventos(raiz) {
 // Título y texto de la vista previa: qué es, cuándo, dónde y qué hacer.
 function tituloOg(e) {
   if (e.og?.titulo) return e.og.titulo;
-  const frase = { boda: '¡Nos casamos!', xv: '¡Mis XV años!' }[e.tipo];
+  const frase = { boda: '¡Nos casamos!', xv: '¡Mis XV años!', babyshower: 'Baby shower' }[e.tipo];
   return frase ? `${e.titulo} · ${frase}` : e.titulo;
 }
 

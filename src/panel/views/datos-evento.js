@@ -5,6 +5,7 @@ import { html, crudo } from '../../lib/dom.js';
 import { toast } from '../../lib/ui.js';
 import { esLinkGoogleMaps, leerCoordenadas, mapaAlTocar, activarMapas } from '../../lib/mapas.js';
 import { subvista } from '../componentes.js';
+import { textos, mayuscula } from '../../lib/textos.js';
 
 const DIA = 24 * 60 * 60 * 1000;
 const ERROR_FECHA = 'Escríbanla como día/mes/año, por ejemplo 07/11/2026.';
@@ -29,6 +30,10 @@ export async function montar(destino, ctx) {
   const tiene = (s) => !evento.secciones || evento.secciones.includes(s);
   const cer = sede('ceremonia');
   const rec = sede('recepcion');
+  // Solo los lugares que tiene el evento; con uno solo (baby shower), "Lugar".
+  const hayCer = evento.sedes?.some((s) => s.id === 'ceremonia') ?? false;
+  const hayRec = evento.sedes?.some((s) => s.id === 'recepcion') ?? false;
+  const t = textos(evento);
   const zona = { zona: evento.zonaHoraria };
   const fechaInicial = fechaNumerica(evento.fecha, zona);
   const limiteInicial = evento.fechaLimiteRsvp ? fechaNumerica(evento.fechaLimiteRsvp, zona) : '';
@@ -52,19 +57,19 @@ export async function montar(destino, ctx) {
   form.className = 'sheet datos-evento';
   form.noValidate = true;
   form.innerHTML = html`
-    <h3 class="t-h2">La boda</h3>
+    <h3 class="t-h2">${mayuscula(t.evento)}</h3>
     ${campo('ev-nombres', 'titulo', 'Nombres en la invitación', evento.titulo)}
-    ${campo('ev-fecha', 'fecha', 'Fecha de la boda', fechaInicial, { ayuda: 'Día/mes/año', extra: fecha })}
-    <h3 class="t-h2">Ceremonia</h3>
+    ${campo('ev-fecha', 'fecha', `Fecha de ${t.evento}`, fechaInicial, { ayuda: 'Día/mes/año', extra: fecha })}
+    ${hayCer ? crudo(html`<h3 class="t-h2">${hayRec ? 'Ceremonia' : 'Lugar'}</h3>
     ${campo('ev-ch', 'cerHora', 'Hora', cer.hora, { tipo: 'time' })}
     ${campo('ev-cl', 'cerLugar', 'Lugar', cer.nombre)}
     ${campo('ev-cd', 'cerDir', 'Dirección', cer.direccion)}
-    ${mapa('cer', cer)}
-    <h3 class="t-h2">Recepción</h3>
+    ${mapa('cer', cer)}`) : ''}
+    ${hayRec ? crudo(html`<h3 class="t-h2">${hayCer ? 'Recepción' : 'Lugar'}</h3>
     ${campo('ev-rh', 'recHora', 'Hora', rec.hora, { tipo: 'time' })}
     ${campo('ev-rl', 'recLugar', 'Lugar', rec.nombre)}
     ${campo('ev-rd', 'recDir', 'Dirección', rec.direccion)}
-    ${mapa('rec', rec)}
+    ${mapa('rec', rec)}`) : ''}
     <h3 class="t-h2">Confirmaciones</h3>
     ${campo('ev-rsvp', 'fechaLimite', 'Fecha límite para confirmar', limiteInicial, { ayuda: 'Después de esta fecha, la invitación ya no deja confirmar.', extra: fecha })}
     ${tiene('frase') ? crudo(html`<h3 class="t-h2">Su frase</h3>
@@ -123,14 +128,15 @@ export async function montar(destino, ctx) {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const v = Object.fromEntries(new FormData(form));
+    // Los campos de un lugar que el evento no tiene no están en el formulario.
+    const v = { cerHora: '', cerLugar: '', cerDir: '', cerMapa: '', recHora: '', recLugar: '', recDir: '', recMapa: '', ...Object.fromEntries(new FormData(form)) };
     const boda = leerFechaNumerica(v.fecha);
     const limite = v.fechaLimite.trim() ? leerFechaNumerica(v.fechaLimite) : null;
     marcar('fecha', boda ? null : ERROR_FECHA);
     if (v.fechaLimite.trim() && !limite) marcar('fechaLimite', ERROR_FECHA);
-    else if (boda && limite && medianoche(limite) > medianoche(boda)) marcar('fechaLimite', 'La fecha límite tiene que ser antes de la boda.');
+    else if (boda && limite && medianoche(limite) > medianoche(boda)) marcar('fechaLimite', `La fecha límite tiene que ser antes de ${t.evento}.`);
     else marcar('fechaLimite', null);
-    for (const clave of ['cer', 'rec']) {
+    for (const clave of [...(hayCer ? ['cer'] : []), ...(hayRec ? ['rec'] : [])]) {
       const url = v[`${clave}Mapa`].trim();
       marcar(`${clave}Mapa`, url && !esLinkGoogleMaps(url) ? 'Este link no es de Google Maps. Cópienlo desde «Compartir» en Google Maps.' : null);
     }
@@ -148,7 +154,7 @@ export async function montar(destino, ctx) {
       if (s.id === 'recepcion') return { ...s, hora: v.recHora || s.hora, nombre: v.recLugar.trim(), direccion: v.recDir.trim(), ...ubicacion(s, v.recMapa.trim()) };
       return s;
     });
-    const hora = v.cerHora || evento.hora;
+    const hora = v.cerHora || (hayCer ? '' : v.recHora) || evento.hora;
     const cambios = { titulo: v.titulo.trim() || evento.titulo, sedes, hora };
     // Si no cambian la fecha, la demo sigue calculándola como "hoy + 58 días".
     if (v.fecha !== fechaInicial) {

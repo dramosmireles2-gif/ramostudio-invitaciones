@@ -7,14 +7,16 @@ import { horaTexto } from '../../lib/fechas.js';
 import { enlaceGoogleMaps, enlaceWaze } from '../../lib/mapas.js';
 import { imagen } from '../../lib/imagenes.js';
 import { html, crudo } from '../../lib/dom.js';
+import { textos } from '../../lib/textos.js';
 
 // Solo mapas insertados de Google Maps.
 const esEmbedDeMaps = (url) => /^https:\/\/www\.google\.com\/maps\/embed\?/.test(url ?? '');
 
 export function montar(contenedor, { evento }) {
   contenedor.className = 'sedes';
+  contenedor.id = 'donde';
   contenedor.innerHTML = html`
-    <h2 class="ev-titulo">Ceremonia y recepción</h2>
+    <h2 class="ev-titulo">${textos(evento).sedes}</h2>
     ${(evento.sedes ?? []).map((s) => crudo(html`<article class="sede">
       ${s.foto ? crudo(imagen(evento.slug, s.foto, { clase: 'sede__foto', sizes: '(max-width: 560px) 100vw, 512px' })) : ''}
       <p class="ev-etiqueta">${s.tipo}</p>

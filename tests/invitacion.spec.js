@@ -83,6 +83,8 @@ test('el sobre muestra a la familia y se abre con una transición suave', async 
 });
 
 test('cuenta regresiva con segundos y barra de avance al bajar', async ({ page }) => {
+  // Un mes antes de la boda (ya pasó: el 4 de diciembre la cuenta dice "Hoy es el día").
+  await page.clock.install({ time: new Date('2026-11-04T12:00:00-06:00') });
   await page.goto(`/${SLUG}/`);
   await abrirSobre(page);
   const unidades = page.locator('.cuenta__unidad');

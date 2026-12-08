@@ -5,6 +5,7 @@
 import { horaTexto } from '../../lib/fechas.js';
 import { enlaceGoogleCalendar, activarCalendario } from '../../lib/calendario.js';
 import { html, crudo } from '../../lib/dom.js';
+import { textos } from '../../lib/textos.js';
 
 const DIAS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
@@ -38,7 +39,7 @@ export function montar(contenedor, { evento }) {
   contenedor.innerHTML = html`
     <p class="ev-etiqueta">Guarden la fecha</p>
     <a class="calendario__hoja" href="${enlaceGoogleCalendar(evento)}" target="_blank" rel="noopener"
-      aria-label="Agregar la boda a mi calendario: ${diaSemana} ${dia} de ${nombreMes.toLowerCase()} de ${anio}, ${horaTexto(evento.hora)}">
+      aria-label="Agregar ${textos(evento).evento} a mi calendario: ${diaSemana} ${dia} de ${nombreMes.toLowerCase()} de ${anio}, ${horaTexto(evento.hora)}">
       <span class="calendario__mes"><span>${nombreMes}</span> <span class="calendario__anio">${anio}</span></span>
       <span class="calendario__rejilla" aria-hidden="true">
         ${DIAS.map((d) => crudo(`<span class="calendario__semana">${d}</span>`))}

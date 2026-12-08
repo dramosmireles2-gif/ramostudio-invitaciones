@@ -21,6 +21,7 @@ import * as actividad from './views/actividad.js';
 import * as datosEvento from './views/datos-evento.js';
 import * as exportar from './views/exportar.js';
 import * as mas from './views/mas.js';
+import { textos } from '../lib/textos.js';
 
 // pestaña = la pestaña que se marca como actual. El encabezado muestra el
 // título de la vista (en las subvistas de Más, el de la subsección).
@@ -64,7 +65,7 @@ document.getElementById('panel').innerHTML = html`
       <span class="panel-cabeza__sello">${crudo(waxSeal(tema.monograma, 48))}</span>
       <div class="panel-cabeza__textos">
         <div class="label panel-cabeza__evento">${evento.titulo} · ${fechaNumerica(evento.fecha, { corta: true })}</div>
-        <div class="label panel-cabeza__eyebrow">Su panel de boda</div>
+        <div class="label panel-cabeza__eyebrow">Su panel de ${textos(evento).panelDe}</div>
         <h1 class="t-h1 panel-cabeza__titulo"></h1>
       </div>
       <a class="btn btn--secondary panel-cabeza__invitacion" href="${rutaInvitacion(evento.slug)}" target="_blank" rel="noopener">Ver mi invitación</a>

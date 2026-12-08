@@ -10,6 +10,8 @@
 // sin animación si el invitado pidió reducir movimiento.
 import { fechaInvitacion, fechaNumerica } from '../../lib/fechas.js';
 import { html, crudo } from '../../lib/dom.js';
+import { textos } from '../../lib/textos.js';
+import { nombreEnSuLetra } from '../adornos.js';
 
 const DURACION_MS = 2400;
 const PIEZAS = 36;
@@ -42,6 +44,8 @@ const PESPUNTE_FRENTE = `<svg class="sobre__pespunte" viewBox="0 0 100 100" pres
 </svg>`;
 
 export function montar(raiz, { evento, familia, alAbrir }) {
+  // Con el nombre en la letra de su invitación (adornos.nombre), va la imagen.
+  const nombres = nombreEnSuLetra(evento) ? crudo(nombreEnSuLetra(evento)) : evento.titulo;
   const nodo = document.createElement('div');
   nodo.className = 'sobre';
   nodo.setAttribute('role', 'dialog');
@@ -50,14 +54,14 @@ export function montar(raiz, { evento, familia, alAbrir }) {
     <div class="sobre__carta">
       <div class="sobre__fondo" aria-hidden="true"></div>
       <div class="sobre__hoja" aria-hidden="true">
-        <p class="sobre__hoja-etiqueta">Nos casamos</p>
-        <p class="sobre__hoja-nombres">${evento.titulo}</p>
+        <p class="sobre__hoja-etiqueta">${textos(evento).etiqueta}</p>
+        <p class="sobre__hoja-nombres">${nombres}</p>
         <p class="sobre__hoja-fecha">${fechaInvitacion(evento.fecha, evento.zonaHoraria)}</p>
       </div>
       <div class="sobre__frente">
         ${crudo(PESPUNTE_FRENTE)}
         <span class="sobre__filete" aria-hidden="true"></span>
-        <p class="sobre__nombres">${evento.titulo}</p>
+        <p class="sobre__nombres">${nombres}</p>
         <p class="sobre__fecha">${fechaNumerica(evento.fecha, { zona: evento.zonaHoraria }).replaceAll('/', ' · ')}</p>
         ${evento.ciudad ? crudo(html`<p class="sobre__ciudad">${evento.ciudad}</p>`) : ''}
       </div>

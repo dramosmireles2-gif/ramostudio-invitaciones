@@ -5,6 +5,7 @@ import { aplicarTema } from '../lib/theme.js';
 import { html } from '../lib/dom.js';
 import { crearMusica, montarBotonMusica } from './sections/musica.js';
 import { montarFondo } from './fondo.js';
+import { montarPapel } from './adornos.js';
 import { montarProgreso } from './progreso.js';
 import * as sobre from './sections/sobre.js';
 import * as portada from './sections/portada.js';
@@ -56,6 +57,7 @@ async function iniciar() {
   const ev = await data.getEvento(slug || DEMO_EVENT_SLUG);
   aplicarTema(ev.tema);
   montarFondo(ev.tema);
+  montarPapel(ev);
   document.title = `${ev.titulo} · Invitación`;
 
   // En muestra no se busca familia: tampoco se registra la apertura.
