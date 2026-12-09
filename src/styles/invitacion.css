@@ -267,10 +267,12 @@ body.con-sobre { overflow: hidden; }
 /* Portada "acuarela" (ver adornos.js): la invitación impresa del cliente hecha
    página. Medidas en cqw (ancho de la portada) para que el acomodo sea el mismo
    en cualquier celular, como en su diseño. */
-body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-papel); background-size: 640px auto; background-blend-mode: multiply; }
+body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-papel); background-size: 1280px auto; background-blend-mode: multiply; }
 .portada--acuarela {
   container-type: inline-size; position: relative; overflow: hidden;
-  min-height: max(100svh, 150cqw); display: flex; flex-direction: column;
+  /* 150cqw aquí valdría el ancho de la ventana (en computadora, una portada
+     enorme y vacía): se usa el ancho real de la columna (máx. 560 px). */
+  min-height: max(100svh, min(150vw, 840px)); display: flex; flex-direction: column;
 }
 .acuarela { position: absolute; inset: 0; pointer-events: none; }
 .acuarela img { display: block; max-width: none; }
