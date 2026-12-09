@@ -185,8 +185,12 @@ body.con-sobre { overflow: hidden; }
 /* Apertura (unos 2.4 s): 1) el sello cede, 2) la solapa se levanta en 3D y queda
    detrás de la carta, 3) la carta sale del sobre, 4) el sobre se desvanece y la
    carta se funde con la portada (que tiene los mismos nombres). */
-.sobre--abriendo .sobre__carta { animation: none; }
-.sobre--abriendo .sobre__ayuda { transition: opacity 300ms; opacity: 0; }
+/* Al abrir, el sobre baja y se achica un poco: la solapa abierta y la carta que
+   sale caben en la pantalla (en un celular con WhatsApp se cortaban arriba). */
+.sobre--abriendo .sobre__carta { animation: none; transform: translateY(21%) scale(.9); transition: transform 800ms var(--ease-paper) 100ms; }
+.sobre--abriendo .sobre__ayuda { transition: opacity 150ms; opacity: 0; }
+/* "Para …" se va antes de que la solapa gire (si no, se ve al revés un instante). */
+.sobre--abriendo .sobre__para { transition: opacity 200ms; opacity: 0; }
 .sobre--abriendo .sobre__sello { transition: transform 300ms var(--ease-paper), opacity 300ms; transform: translate(-50%, -50%) scale(1.18); opacity: 0; }
 .sobre--abriendo .sobre__solapa {
   transition: transform 750ms cubic-bezier(.45, 0, .2, 1) 200ms, z-index 0s 560ms;
@@ -199,7 +203,9 @@ body.con-sobre { overflow: hidden; }
   27.5%, 75% { opacity: 1; }
   100% { opacity: 0; }
 }
-.sobre--abriendo .sobre__hoja { transition: transform 750ms cubic-bezier(.3, 0, .2, 1) 900ms; transform: translateY(-56%); }
+/* La carta sube y luego se desvanece antes que el fondo del sobre, para que sus
+   nombres no se encimen con los de la portada. */
+.sobre--abriendo .sobre__hoja { transition: transform 750ms cubic-bezier(.3, 0, .2, 1) 900ms, opacity 350ms ease 1700ms; transform: translateY(-56%); opacity: 0; }
 .sobre--abriendo .sobre__frente,
 .sobre--abriendo .sobre__fondo { transition: opacity 500ms ease 1550ms, transform 500ms ease 1550ms; opacity: 0; transform: translateY(24px); }
 .sobre--abriendo { transition: opacity 600ms ease-in-out 1800ms; opacity: 0; }
