@@ -124,3 +124,15 @@ test('en el plano, los lugares de una mesa grande no se empalman', async ({ page
   }, 0));
   expect(choques).toBe(0);
 });
+
+test('con la sesión de otra boda abierta, el panel de otro evento pide su propia entrada', async ({ page }) => {
+  await entrarAlPanel(page);
+  await page.goto('/panel/?e=nancy-emilia');
+  await page.waitForTimeout(800);
+  await expect(page).toHaveURL(/\/panel\/\?e=nancy-emilia$/);
+  await expect(page.locator('.login__nombres')).toHaveText('Nancy Emilia');
+  await expect(page.locator('.login')).toContainText('Su panel de baby shower');
+  // Su propio evento sí entra directo.
+  await page.goto('/panel/?e=iris-alex');
+  await page.waitForURL('**/panel/app.html**');
+});
