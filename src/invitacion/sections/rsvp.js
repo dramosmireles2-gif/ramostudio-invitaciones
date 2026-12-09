@@ -4,7 +4,8 @@
 //   · Con enlace personal: "Familia X · 4 lugares", el contador no pasa de sus
 //     pases y, si ya respondieron, se muestra su respuesta y la pueden cambiar.
 //   · Sin enlace: escriben el nombre de su familia y cuántos van; entran a la
-//     lista de los novios como una familia nueva.
+//     lista de los novios como una familia nueva. Con evento.rsvp.soloConEnlace
+//     (cupo limitado) no hay formulario: se les pide su enlace personal.
 // - evento.rsvp.modo "whatsapp" (respaldo si no hay backend): abre WhatsApp de
 //   los novios con el mensaje ya escrito ("Confirmamos 3 personas de la
 //   familia Hernández."). El invitado solo lo envía.
@@ -51,6 +52,14 @@ export function montar(contenedor, { evento, familia, data }) {
     ? crudo(html`<p class="rsvp__limite">Les pedimos confirmar antes del <strong>${fechaInvitacion(evento.fechaLimiteRsvp, evento.zonaHoraria).replace(/^./, (c) => c.toLowerCase())}</strong>.</p>`)
     : '';
   const previa = respuestaPrevia(familia);
+
+  if (!familia && !porWhatsApp && evento.rsvp?.soloConEnlace) {
+    contenedor.innerHTML = html`
+      <h2 class="ev-titulo">Confirmar asistencia</h2>
+      ${limite}
+      <p class="rsvp__solo-enlace">Para confirmar, abre el enlace personal que te mandaron por WhatsApp. Si no lo encuentras, pídeselo a ${t.anfitriones}.</p>`;
+    return;
+  }
 
   contenedor.innerHTML = html`
     <h2 class="ev-titulo">Confirmar asistencia</h2>

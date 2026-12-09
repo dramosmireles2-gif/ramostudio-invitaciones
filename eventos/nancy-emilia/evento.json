@@ -98,6 +98,7 @@
       },
       "rsvp": {
         "modo": "panel",
+        "soloConEnlace": true,
         "respaldo": "whatsapp",
         "telefono": null
       },
