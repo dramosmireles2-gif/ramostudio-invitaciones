@@ -15,9 +15,17 @@ const app = document.getElementById('app');
 // Guarda ?src= antes de redirigir al panel, que se abre sin parámetros.
 origenVisita();
 
-if (await data.getSesion()) location.replace('/panel/app.html');
+const pedido = leerParametros().slug;
+const evento = await data.getEvento(pedido ?? DEMO_EVENT_SLUG);
 
-const evento = await data.getEvento(leerParametros().slug ?? DEMO_EVENT_SLUG);
+// Con sesión abierta entra directo, pero solo si es la de este evento: en un
+// teléfono que ya abrió el panel de otra boda, /panel/?e=<slug> pide la
+// contraseña de este evento en vez de abrir el panel de la otra.
+const abierta = await data.getSesion();
+if (abierta && (!pedido || abierta.eventoId === evento.id)) {
+  location.replace('/panel/app.html');
+  await new Promise(() => {}); // Detiene el arranque mientras redirige.
+}
 
 // Modo demo: el evento demo entra directo, sin login.
 if (esDemo(evento)) {
