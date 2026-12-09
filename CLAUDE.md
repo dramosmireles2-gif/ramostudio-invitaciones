@@ -178,3 +178,12 @@ src/panel/views/           resumen, familias, mesas, mensajes, regalos, activida
   `supabase/migrations/` en PGlite, en memoria, sin tocar Supabase). Correrlas antes de
   mostrar o publicar una invitación. El deploy (`.github/workflows/deploy.yml`) no
   publica si fallan.
+
+## Skills de video (`.claude/skills/`)
+
+- **Remotion** (`remotion-*`, de `remotion-dev/skills`) e **HyperFrames** (`hyperframes`, `reverse-any-video`,
+  `style-sampling`, … de `heygen-com/hyperframes`), instaladas con `npx skills add` (versiones en
+  `skills-lock.json`). Actualizar con el mismo comando.
+- Para reels: Remotion sigue siendo la base; HyperFrames para HTML→video o para rearmar el ritmo de un reel.
+- Regla de marca: **no usar sus funciones de IA** (generar imagen o video con HeyGen/Gemini). Solo fotos y
+  video reales o de bancos con licencia. HyperFrames manda telemetría (PostHog): desactivarla si se usa su CLI.
