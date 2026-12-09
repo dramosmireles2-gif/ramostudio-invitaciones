@@ -43,7 +43,8 @@ export function montar(contenedor, { evento, familia, data }) {
   contenedor.className = 'rsvp';
   contenedor.id = 'confirmar';
   const porWhatsApp = evento.rsvp?.modo === 'whatsapp';
-  const novios = mayuscula(textos(evento).anfitriones);
+  const t = textos(evento);
+  const novios = mayuscula(t.anfitriones);
   const maximo = familia?.pasesAsignados ?? MAX_SIN_FAMILIA;
   let personas = familia?.rsvp?.estado === 'confirmado' ? familia.rsvp.pasesConfirmados : (familia?.pasesAsignados ?? 1);
   const limite = evento.fechaLimiteRsvp
@@ -60,9 +61,9 @@ export function montar(contenedor, { evento, familia, data }) {
           <p class="rsvp__pases">${familia.pasesAsignados === 1 ? 'Tenemos 1 lugar reservado para ustedes.' : `Tenemos ${familia.pasesAsignados} lugares reservados para ustedes.`}</p>
           ${previa ? crudo(html`<p class="rsvp__previa">${previa}</p>`) : ''}`)
         : crudo(html`<div class="field">
-            <label class="field__label" for="rsvp-nombre">Nombre de su familia</label>
-            <input class="field__control" id="rsvp-nombre" name="nombre" autocomplete="family-name" placeholder="Familia Hernández" required>
-            <p class="rsvp__error" id="rsvp-error" hidden>Escriban el nombre de su familia.</p>
+            <label class="field__label" for="rsvp-nombre">${t.rsvpNombre}</label>
+            <input class="field__control" id="rsvp-nombre" name="nombre" autocomplete="${t.rsvpEjemplo.startsWith('Familia') ? 'family-name' : 'name'}" placeholder="${t.rsvpEjemplo}" required>
+            <p class="rsvp__error" id="rsvp-error" hidden>${t.rsvpError}</p>
           </div>`)}
       <div class="rsvp__contador">
         <p class="field__label" id="rsvp-cuantos">¿Cuántas personas asistirán?</p>

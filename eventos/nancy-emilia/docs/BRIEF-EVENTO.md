@@ -18,7 +18,7 @@
 
 1. Dirección completa y ciudad del club (hoy solo va su link de Maps).
 2. Quién invita (`textos.anfitriones`, hoy "los papás de Nancy Emilia").
-3. Fecha límite para confirmar (hoy 7 días antes: 19 de diciembre).
+3. ~~Fecha límite~~: 20 de diciembre (resuelto).
 4. Enlaces por familia o un solo enlace general.
 5. Mesa de regalos / lluvia de sobres; código de vestimenta.
 6. Foto (opcional).

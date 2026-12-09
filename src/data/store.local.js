@@ -922,11 +922,11 @@ export async function entrarConContrasena(eventoId, contrasena) {
   const info = remotos.get(eventoId);
   const limpia = String(contrasena ?? '').trim();
   if (!info) throw new DataError('evento_no_encontrado', 'No encontramos este evento.');
-  if (!limpia) throw new DataError('contrasena_requerida', 'Escriban la contraseña de su boda.');
+  if (!limpia) throw new DataError('contrasena_requerida', 'Escriban la contraseña de su panel.');
   try {
     await remoto.entrar(limpia, { eventoId, slug: info.slug });
   } catch (e) {
-    if (e.status === 400) throw new DataError('contrasena_incorrecta', 'Esa no es la contraseña de su boda. Revisen mayúsculas y guiones.');
+    if (e.status === 400) throw new DataError('contrasena_incorrecta', 'Esa no es la contraseña de su panel. Revisen mayúsculas y guiones.');
     if (e.status === 429) throw new DataError('muchos_intentos', 'Demasiados intentos seguidos. Esperen unos minutos y vuelvan a probar.');
     throw errorRemoto(e);
   }
