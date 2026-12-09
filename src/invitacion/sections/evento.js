@@ -13,15 +13,21 @@ import { textos } from '../../lib/textos.js';
 const esEmbedDeMaps = (url) => /^https:\/\/www\.google\.com\/maps\/embed\?/.test(url ?? '');
 
 export function montar(contenedor, { evento }) {
+  // tema.sede "lugar-primero": bajo "Te esperamos en" va el lugar y luego
+  // la fecha y la hora (un solo lugar, p. ej. baby shower).
+  const lugarPrimero = evento.tema?.sede === 'lugar-primero';
   contenedor.className = 'sedes';
   contenedor.id = 'donde';
   contenedor.innerHTML = html`
     <h2 class="ev-titulo">${textos(evento).sedes}</h2>
     ${(evento.sedes ?? []).map((s) => crudo(html`<article class="sede">
       ${s.foto ? crudo(imagen(evento.slug, s.foto, { clase: 'sede__foto', sizes: '(max-width: 560px) 100vw, 512px' })) : ''}
-      <p class="ev-etiqueta">${s.tipo}</p>
-      <p class="sede__hora">${horaTexto(s.hora)}</p>
-      <h3 class="sede__nombre">${s.nombre}</h3>
+      ${lugarPrimero
+        ? crudo(html`<h3 class="sede__nombre sede__nombre--primero">${s.nombre}</h3>
+          <p class="sede__cuando">${s.tipo} · ${horaTexto(s.hora)}</p>`)
+        : crudo(html`<p class="ev-etiqueta">${s.tipo}</p>
+          <p class="sede__hora">${horaTexto(s.hora)}</p>
+          <h3 class="sede__nombre">${s.nombre}</h3>`)}
       <p class="sede__direccion">${s.direccion}</p>
       ${esEmbedDeMaps(s.mapaEmbed) ? crudo(html`<div class="sede__mapa">
         <iframe src="${s.mapaEmbed}" title="Mapa de ${s.nombre}" loading="lazy"

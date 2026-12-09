@@ -20,6 +20,10 @@ test('portada acuarela: su diseño, botones a ubicación y confirmación', async
   await expect(portada.getByRole('link', { name: 'Confirma aquí' })).toHaveAttribute('href', '#confirmar');
   await expect(page.locator('#donde h2')).toHaveText('Te esperamos en');
   await expect(page.locator('#donde .sede__nombre')).toHaveText('Club Deportivo Colinas');
+  // Primero el lugar y después cuándo.
+  await expect(page.locator('#donde .sede__cuando')).toHaveText('Sábado 26 de diciembre · 4:00 p. m.');
+  const orden = await page.locator('#donde .sede > *').evaluateAll((n) => n.map((x) => x.className));
+  expect(orden.indexOf('sede__nombre sede__nombre--primero')).toBeLessThan(orden.indexOf('sede__cuando'));
   await expect(page.locator('.cuenta__unidad')).toHaveCount(4);
   // Solo las secciones del Esencial que pidió: sin música, mensajes ni galería.
   await expect(page.locator('[data-seccion="mensajes"], [data-seccion="galeria"], [data-seccion="cancion"]')).toHaveCount(0);

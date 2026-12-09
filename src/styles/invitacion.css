@@ -400,6 +400,8 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .sede + .sede { padding-top: 32px; border-top: 1.5px dashed var(--ev-hilo, var(--ev-line)); }
 .sede__hora { font-family: var(--ev-font-title); font-size: 34px; line-height: 1.15; color: var(--ev-text); }
 .sede__nombre { font-family: var(--ev-font-title); font-weight: 500; font-size: 24px; line-height: 1.25; color: var(--ev-text); }
+.sede__nombre--primero { font-size: 30px; line-height: 1.2; }
+.sede__cuando { font-family: var(--ev-font-title); font-size: 21px; color: var(--ev-text-2); }
 .sede__direccion { font-size: 17px; color: var(--ev-text-2); max-width: 30ch; }
 /* Foto del lugar: completa (sin recorte), en marco de papel con pespunte. */
 .sede__foto { display: block; width: 100%; margin-bottom: 8px; padding: 8px; background: var(--ev-surface); border: 1px solid var(--ev-line); border-radius: 4px; }

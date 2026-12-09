@@ -108,7 +108,7 @@ publica.
   canción se editan en "Datos de su invitación" solo si la invitación las tiene.
 - Textos en español de México.
 - **Cada evento arma su invitación desde `evento.json`:** `secciones` (cuáles y en qué
-  orden), `tema` (colores, fuentes, `variables` → `--ev-*`, `portada: "hoja"`, `frase: "cita"`, `vestimenta: "sombrero"`, `fondo: "sombras"`), `fotos` (portada,
+  orden), `tema` (colores, fuentes, `variables` → `--ev-*`, `portada: "hoja"`, `frase: "cita"`, `vestimenta: "sombrero"`, `fondo: "sombras"`, `sede: "lugar-primero"`), `fotos` (portada,
   intermedia), `rsvp.modo: "whatsapp"` (respaldo sin backend) y `creditoFotos`. Las
   secciones de `src/invitacion/sections/` son las mismas para todos.
 - **Otros tipos de evento** (`tipo`: `boda`, `xv`, `babyshower`): los textos que cambian
