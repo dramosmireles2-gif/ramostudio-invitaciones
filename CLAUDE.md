@@ -113,7 +113,7 @@ publica.
   secciones de `src/invitacion/sections/` son las mismas para todos.
 - **Otros tipos de evento** (`tipo`: `boda`, `xv`, `babyshower`): los textos que cambian
   ("Nos casamos", "Ceremonia y recepción", "los novios", el WhatsApp del panel…) salen de
-  `src/lib/textos.js` y cada evento los ajusta en `evento.textos`. Un evento con un solo lugar
+  `src/lib/textos.js` y cada evento los ajusta en `evento.textos` (`despedida`: frase opcional del pie). Un evento con un solo lugar
   (sede `ceremonia` o `recepcion`) se edita en el panel como "Lugar".
 - **Portada "acuarela"** (`tema.portada: "acuarela"` + `evento.adornos`): cuando el cliente
   trae su propia invitación (p. ej. de Canva), su arte (ramo, pradera, abejas, panal, el nombre
@@ -121,6 +121,7 @@ publica.
 - **Música sin derechos no se sube** (repo y sitio públicos): `evento.musica` puede ser
   `{ src }` (audio propio o con licencia) o `{ youtube: <id del video oficial> }` (sección
   "cancion" con el reproductor de YouTube a la vista). `eventos/*/musica/` está en .gitignore.
+- **Pie de cada invitación:** sello, despedida, nombres, fecha y la firma de RamoStudio (logo `public/ramostudio-wordmark.svg` en el color del pie, enlazado a `SITIO_URL` con `utm_campaign=<slug>`).
 - **Fuentes autoalojadas** en `public/fonts/` (Playfair Display, Montserrat, Great Vibes, Bodoni Moda, Cormorant Garamond;
   licencia OFL) y declaradas con `@font-face` en `src/styles/base.css`. No cargar fuentes
   desde Google Fonts ni otros CDN.

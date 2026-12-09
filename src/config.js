@@ -8,6 +8,9 @@ export const INVITE_BASE_URL = 'https://ramostudio.com.mx';
 // Clientes: todos los demás eventos, cada uno en /<slug>/.
 export const CLIENTES_BASE_URL = 'https://ramostudio.com.mx';
 
+// Web de RamoStudio (el logo del pie de cada invitación lleva aquí).
+export const SITIO_URL = 'https://ramostudio.com.mx';
+
 // Evento que abre la demo cuando la URL no trae ?e=
 export const DEMO_EVENT_SLUG = 'mariana-diego';
 
