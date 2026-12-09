@@ -30,14 +30,13 @@ test('portada acuarela: su diseño, botones a ubicación y confirmación', async
   await sinDesbordeHorizontal(page);
 });
 
-test('confirmar sin enlace personal: gracias de los papás', async ({ page }) => {
+test('cupo limitado: sin enlace personal no se puede confirmar', async ({ page }) => {
   await page.goto(`/${SLUG}/`);
   await abrirSobre(page);
   await page.getByRole('link', { name: 'Confirma aquí' }).click();
-  await page.getByLabel('Tu nombre').fill('Ana Prueba Abejas');
-  await page.getByRole('button', { name: 'Una persona más' }).click();
-  await page.getByRole('button', { name: 'Confirmar asistencia' }).click();
-  await expect(page.locator('#confirmar')).toContainText('Los papás de Nancy Emilia ya saben que van 2 personas');
+  await expect(page.locator('.rsvp__solo-enlace')).toContainText('abre el enlace personal que te mandaron');
+  await expect(page.locator('#confirmar form')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Confirmar asistencia' })).toHaveCount(0);
 });
 
 test('lluvia de sobres, colores claros y confirmar antes del 20 de diciembre', async ({ page }) => {
