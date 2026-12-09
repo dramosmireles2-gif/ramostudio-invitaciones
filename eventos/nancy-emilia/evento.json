@@ -19,7 +19,8 @@
         "mensaje": "en el baby shower de Nancy Emilia",
         "rsvpNombre": "Tu nombre",
         "rsvpEjemplo": "Ana Hernández",
-        "rsvpError": "Escribe tu nombre."
+        "rsvpError": "Escribe tu nombre.",
+        "despedida": "Gracias por ser parte de esta dulce espera."
       },
       "og": {
         "titulo": "Baby shower de Nancy Emilia",

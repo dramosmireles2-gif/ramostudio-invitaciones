@@ -546,17 +546,37 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 /* Pie --------------------------------------------------------------------- */
 .pie {
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-  padding: 48px 24px calc(40px + env(safe-area-inset-bottom)); background: var(--ev-band); color: var(--ev-on-band);
+  padding: 56px 24px calc(40px + env(safe-area-inset-bottom)); background: var(--ev-band); color: var(--ev-on-band);
 }
+/* El sello del pie: el mismo lacre del sobre, más chico, que "cierra" la carta. */
+.pie__sello-caja { position: relative; margin-bottom: 14px; }
 .pie__sello {
-  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px;
-  border: 1.5px solid var(--ev-sello-chico, var(--ev-on-band-2, var(--ev-on-band))); color: var(--ev-on-band);
-  background: var(--ev-sello-chico, transparent);
-  font-family: var(--ev-font-title); font-style: italic; font-size: 18px;
+  width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ev-seal); color: var(--ev-on-seal);
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .14), inset 0 0 0 6px rgba(255, 255, 255, .18), inset 0 0 0 11px rgba(0, 0, 0, .06);
+}
+.pie__monograma { font-family: var(--ev-font-title); font-style: italic; font-size: 22px; letter-spacing: .02em; }
+.pie__abeja { position: absolute; top: -18px; right: -40px; width: 44px; height: auto; transform: rotate(12deg); animation: zumbar 3s ease-in-out infinite alternate; }
+.pie__despedida {
+  max-width: 300px; font-family: var(--ev-font-title); font-style: italic; font-size: 21px; line-height: 1.35;
+  text-wrap: balance; color: var(--ev-on-band);
 }
 .pie__nombres { text-wrap: balance; font-family: var(--ev-font-script); font-style: var(--ev-nombres-style, normal); font-size: 32px; }
+.pie__despedida + .pie__nombres { margin-top: 6px; }
 .pie__fecha { font-size: 15px; letter-spacing: .2em; color: var(--ev-on-band-2, var(--ev-on-band)); }
 .pie__credito { font-size: 13px; color: var(--ev-on-band-2, var(--ev-on-band)); }
+/* Firma de RamoStudio: logo en el color del texto del pie, enlace a la web. */
+.pie__firma {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; padding: 18px 28px 4px;
+  border-top: 1px solid var(--ev-hilo, var(--ev-line)); color: var(--ev-on-band); text-decoration: none;
+}
+.pie__firma-etiqueta { font-family: var(--ev-font-data); font-size: 10px; font-weight: var(--fw-semibold); letter-spacing: .24em; text-transform: uppercase; color: var(--ev-on-band-2, var(--ev-on-band)); }
+.pie__logo {
+  display: block; width: 132px; aspect-ratio: 1007 / 162; background: currentColor;
+  -webkit-mask: url('/ramostudio-wordmark.svg') center / contain no-repeat; mask: url('/ramostudio-wordmark.svg') center / contain no-repeat;
+}
+.pie__firma-cta { font-size: 12px; color: var(--ev-on-band-2, var(--ev-on-band)); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ev-hilo, var(--ev-line)); }
+.pie__firma:focus-visible { outline: 2px solid var(--ev-text); outline-offset: 4px; border-radius: 4px; }
 
 .error { padding: 48px 24px; text-align: center; }
 
@@ -564,6 +584,6 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
   .sobre--abriendo { opacity: 0; }
   .sobre__carta, .sobre__punto, .invitacion--abierta .portada__texto > * { animation: none; }
   .calendario__circulo path { stroke-dashoffset: 0; transition: none; }
-  .fondo-sombras, .acuarela__abeja { animation: none; }
+  .fondo-sombras, .acuarela__abeja, .pie__abeja { animation: none; }
   .musica__barras i { animation: none; }
 }
