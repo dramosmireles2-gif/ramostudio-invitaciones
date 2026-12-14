@@ -198,3 +198,9 @@ src/panel/views/           resumen, familias, mesas, mensajes, regalos, activida
   Adapta `instagram-agent-skill` y la lista «No AI Tells» de `marketingskills` (MIT, ver
   `LICENSES.md`) y se basa en lo que funcionó en la cuenta (`references/lo-que-funciono.md`).
 - Antes de entregar un caption: `python3 .claude/skills/ganchos-captions-ramostudio/scripts/revisar.py <caption.txt>`.
+
+## Receta de reel (`.claude/skills/reel-ramostudio/`)
+
+- Para cualquier reel o video de @ramostudio.mx: idea (3 opciones, esperar OK de David) → guion →
+  voz y música → material real → Remotion + remocn → portada → caption revisado → entrega. Dice qué
+  skill usar en cada paso.
