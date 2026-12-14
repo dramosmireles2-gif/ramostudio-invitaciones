@@ -187,3 +187,14 @@ src/panel/views/           resumen, familias, mesas, mensajes, regalos, activida
 - Para reels: Remotion sigue siendo la base; HyperFrames para HTML→video o para rearmar el ritmo de un reel.
 - Regla de marca: **no usar sus funciones de IA** (generar imagen o video con HeyGen/Gemini). Solo fotos y
   video reales o de bancos con licencia. HyperFrames manda telemetría (PostHog): desactivarla si se usa su CLI.
+- **remocn** (`remocn-ramostudio`, adaptada de `Remocn/remocn`, MIT): ~820 componentes de Remotion
+  (ganchos, transiciones, contadores, subtítulos). Se instalan desde GitHub con
+  `node .claude/skills/remocn-ramostudio/scripts/instalar.mjs <proyecto> <componente>`, porque
+  remocn.dev y ui.shadcn.com no abren desde la nube. Catálogo en `references/catalogo.md`.
+
+## Skill de copy (`.claude/skills/ganchos-captions-ramostudio/`)
+
+- Ganchos, guiones de voz y captions de @ramostudio.mx en español de México, sin frases de IA.
+  Adapta `instagram-agent-skill` y la lista «No AI Tells» de `marketingskills` (MIT, ver
+  `LICENSES.md`) y se basa en lo que funcionó en la cuenta (`references/lo-que-funciono.md`).
+- Antes de entregar un caption: `python3 .claude/skills/ganchos-captions-ramostudio/scripts/revisar.py <caption.txt>`.
