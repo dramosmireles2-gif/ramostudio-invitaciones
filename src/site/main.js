@@ -13,7 +13,7 @@ iniciarAnalitica();
 medirClics();
 
 for (const el of document.querySelectorAll('[data-wordmark]')) {
-  el.innerHTML = wordmark({ width: 176, tone: 'pizarra', tagline: false });
+  el.innerHTML = wordmark({ width: 176, tone: 'color', tagline: false });
 }
 // El mensaje lleva el paquete de la tarjeta (data-paquete) y el ?src= de la visita.
 for (const a of document.querySelectorAll('[data-whatsapp]')) a.href = enlaceCotizar(a.dataset.paquete);
