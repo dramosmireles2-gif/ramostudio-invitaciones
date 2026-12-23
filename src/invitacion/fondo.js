@@ -123,8 +123,56 @@ function montarMotas(tema) {
   requestAnimationFrame(cuadro);
 }
 
+// Mariposas (tema.fondo "mariposas"): unas cuantas mariposas de línea fina, en
+// el acento y el color de texto del tema, que vuelan despacio por las orillas
+// y aletean. Son SVG dibujados aquí (nada de imágenes generadas ni stickers);
+// cada ala se mueve sola con transform. Sin vuelo ni aleteo si el invitado
+// pidió reducir movimiento (ver invitacion.css).
+function svgMariposa(relleno, linea) {
+  // Ala derecha (la izquierda es su espejo): ala de arriba grande y redondeada,
+  // ala de abajo más chica, con dos venas finas en cada una.
+  const ala = `<path d="M50 46 C58 26 74 10 90 12 C99 14 98 30 90 40 C82 49 66 50 50 50 Z"/>
+    <path d="M50 52 C62 54 78 58 82 70 C85 80 74 88 64 82 C56 77 52 66 50 56 Z"/>
+    <path class="vena" d="M52 47 C64 36 76 26 88 20 M52 49 C66 46 78 42 90 36 M52 55 C60 62 68 70 72 80"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <g fill="${relleno}" stroke="${linea}" stroke-width="1.2" stroke-linejoin="round">
+      <g class="mariposa__ala mariposa__ala--der">${ala}</g>
+      <g class="mariposa__ala mariposa__ala--izq"><g transform="matrix(-1 0 0 1 100 0)">${ala}</g></g>
+    </g>
+    <path d="M50 40 C52 46 52 62 50 70 C48 62 48 46 50 40 Z" fill="${linea}"/>
+    <path d="M50 41 C48 34 45 30 42 28 M50 41 C52 34 55 30 58 28" fill="none" stroke="${linea}" stroke-width="1" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// Dónde vuela cada una (en % de la pantalla), su tamaño y su ritmo. Pegadas a
+// las orillas para no tapar el texto.
+const VUELOS = [
+  { x: 4, y: 12, tam: 46, dur: 19, giro: -18 },
+  { x: 84, y: 27, tam: 36, dur: 23, giro: 22 },
+  { x: 3, y: 55, tam: 30, dur: 21, giro: -10 },
+  { x: 83, y: 70, tam: 42, dur: 25, giro: 16 },
+  { x: 50, y: 94, tam: 26, dur: 17, giro: -24 },
+];
+
+function montarMariposas(tema) {
+  const c = tema.colores ?? {};
+  const acento = c.accent ?? '#8A6FB0';
+  const linea = c.text2 ?? c.text ?? '#3B2F4A';
+  const capa = document.createElement('div');
+  capa.className = 'fondo-mariposas';
+  capa.setAttribute('aria-hidden', 'true');
+  capa.innerHTML = VUELOS.map((v, i) => {
+    // Una de cada dos lleva el ala del acento más clara, para que no se vean iguales.
+    const relleno = `color-mix(in srgb, ${acento} ${i % 2 ? 38 : 62}%, transparent)`;
+    return `<span class="mariposa" style="left:${v.x}%;top:${v.y}%;width:${v.tam}px;--vuelo:${v.dur}s;--giro:${v.giro}deg;--retraso:${-i * 3.7}s">
+      <span class="mariposa__cuerpo">${svgMariposa(relleno, linea)}</span></span>`;
+  }).join('');
+  document.body.prepend(capa);
+}
+
 export function montarFondo(tema) {
   if (tema?.motas) montarMotas(tema);
+  if (tema?.fondo === 'mariposas') return montarMariposas(tema);
   if (tema?.fondo !== 'sombras') return;
   const capa = document.createElement('img');
   capa.className = 'fondo-sombras';

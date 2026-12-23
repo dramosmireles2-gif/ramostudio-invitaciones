@@ -27,6 +27,33 @@ body.con-sobre { overflow: hidden; }
 /* Motas de luz (ver fondo.js). */
 .fondo-motas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 11; pointer-events: none; }
 
+/* Mariposas (ver fondo.js): vuelan despacio por las orillas, encima de todo
+   (también del sobre) y sin recibir toques. Solo transform. */
+.fondo-mariposas { position: fixed; inset: 0; z-index: 13; pointer-events: none; overflow: hidden; }
+.mariposa {
+  position: absolute; display: block; aspect-ratio: 1;
+  animation: revolotear var(--vuelo) ease-in-out var(--retraso) infinite alternate;
+}
+.mariposa__cuerpo { display: block; width: 100%; height: 100%; transform: rotate(var(--giro)); }
+.mariposa svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mariposa .vena { fill: none; stroke-width: .8; opacity: .7; }
+/* Aletea dos veces y planea un rato, como las de verdad. */
+.mariposa__ala { transform-box: view-box; transform-origin: 50% 50%; animation: aletear 2.2s ease-in-out infinite; }
+.mariposa:nth-child(2n) .mariposa__ala { animation-duration: 2.8s; animation-delay: -.9s; }
+.mariposa:nth-child(3n) .mariposa__ala { animation-duration: 1.9s; animation-delay: -1.4s; }
+@keyframes aletear {
+  0%, 52%, 100% { transform: scaleX(1); }
+  62%, 82% { transform: scaleX(.3); }
+  72% { transform: scaleX(.95); }
+}
+@keyframes revolotear {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(10px, -18px); }
+  50% { transform: translate(-8px, -34px); }
+  75% { transform: translate(12px, -22px); }
+  100% { transform: translate(-4px, -42px); }
+}
+
 /* Barra de avance arriba (ver progreso.js): una línea del acento, sin brillo. */
 .progreso {
   position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 20; pointer-events: none;
@@ -585,6 +612,6 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
   .sobre--abriendo { opacity: 0; }
   .sobre__carta, .sobre__punto, .invitacion--abierta .portada__texto > * { animation: none; }
   .calendario__circulo path { stroke-dashoffset: 0; transition: none; }
-  .fondo-sombras, .acuarela__abeja, .pie__abeja { animation: none; }
+  .fondo-sombras, .acuarela__abeja, .pie__abeja, .mariposa, .mariposa__ala { animation: none; }
   .musica__barras i { animation: none; }
 }
