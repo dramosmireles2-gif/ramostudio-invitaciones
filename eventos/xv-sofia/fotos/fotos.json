@@ -1,0 +1,87 @@
+{
+  "arcos": {
+    "original": "arcos.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1920,
+        "height": 2880
+      }
+    ]
+  },
+  "corona": {
+    "original": "corona.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1920,
+        "height": 2880
+      }
+    ]
+  },
+  "fuente": {
+    "original": "fuente.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1920,
+        "height": 2880
+      }
+    ]
+  },
+  "jardin": {
+    "original": "jardin.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1920,
+        "height": 2880
+      }
+    ]
+  },
+  "ramo": {
+    "original": "ramo.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1920,
+        "height": 2880
+      }
+    ]
+  }
+}

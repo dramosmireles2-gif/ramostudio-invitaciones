@@ -1,0 +1,267 @@
+{
+  "_nota": "EJEMPLO (datos ficticios) para enseñar a clientas un XV lila con mariposas. Fotos de muestra: sesión de XV de Javier González (Living Color Studio TJ) en Unsplash, licencia de Unsplash. TODO-FOTO-REAL en un evento real. La quinceañera 'Sofía', la parroquia y el salón son inventados.",
+  "eventos": [
+    {
+      "id": "evt_xv_sofia",
+      "slug": "xv-sofia",
+      "tipo": "xv",
+      "anfitriones": [
+        "Sofía"
+      ],
+      "titulo": "Sofía",
+      "fecha": "2027-02-13T00:00:00.000Z",
+      "hora": "19:00",
+      "zonaHoraria": "America/Bogota",
+      "ciudad": "",
+      "fechaLimiteRsvpDiasAntes": 14,
+      "lluviaDeSobres": true,
+      "frase": "Crecí rodeada de sus consejos, sus abrazos y sus risas. Esta noche quiero bailar con cada uno de ustedes.",
+      "textos": {
+        "etiqueta": "Mis XV años",
+        "despedida": "Gracias por volar conmigo hasta aquí."
+      },
+      "og": {
+        "titulo": "XV años de Sofía (ejemplo)",
+        "descripcion": "Invitación de ejemplo de RamoStudio: lila con mariposas."
+      },
+      "sedes": [
+        {
+          "id": "ceremonia",
+          "tipo": "Misa de acción de gracias",
+          "nombre": "Parroquia de San José",
+          "direccion": "Aquí va la dirección de la iglesia",
+          "hora": "19:00",
+          "mapaUrl": "https://www.google.com/maps",
+          "coordenadas": null
+        },
+        {
+          "id": "recepcion",
+          "tipo": "Recepción",
+          "nombre": "Salón Jardín de las Lilas",
+          "direccion": "Aquí va la dirección del salón",
+          "hora": "20:30",
+          "mapaUrl": "https://www.google.com/maps",
+          "coordenadas": null
+        }
+      ],
+      "itinerario": [
+        {
+          "hora": "19:00",
+          "titulo": "Misa"
+        },
+        {
+          "hora": "20:30",
+          "titulo": "Recepción"
+        },
+        {
+          "hora": "21:30",
+          "titulo": "Vals"
+        },
+        {
+          "hora": "22:00",
+          "titulo": "Cena y fiesta"
+        }
+      ],
+      "vestimenta": {
+        "codigo": "Formal",
+        "detalle": "El lila es solo para la quinceañera."
+      },
+      "musica": {
+        "titulo": "Pista de demostración",
+        "src": null
+      },
+      "tema": {
+        "_nota": "Paleta sacada del vestido lila de las fotos: lila del tul (acento, alas de las mariposas, liner), uva profunda para texto y botones. El lila (2.2:1) nunca lleva texto.",
+        "clave": "xv-lila-mariposas",
+        "acento": "#A58BCB",
+        "monograma": "S",
+        "colores": {
+          "bg": "#F5F1F9",
+          "surface": "#FCFAFE",
+          "surface2": "#E9E0F3",
+          "line": "rgba(61, 46, 92, .18)",
+          "text": "#2F2445",
+          "text2": "#5A4D72",
+          "accent": "#A58BCB",
+          "action": "#4F3D78",
+          "onAction": "#FCFAFE",
+          "band": "#4F3D78",
+          "onBand": "#FCFAFE",
+          "onBand2": "#DCD1EE",
+          "envelope": "#ECE3F6",
+          "onEnvelope": "#2F2445",
+          "onEnvelope2": "#5A4D72",
+          "liner": "#C9B6E6",
+          "liner2": "#FCFAFE",
+          "seal": "#4F3D78",
+          "onSeal": "#E9E0F3",
+          "card": "#FCFAFE"
+        },
+        "fuentes": {
+          "title": "Cormorant Garamond",
+          "script": "Cormorant Garamond",
+          "data": "Montserrat"
+        },
+        "variables": {
+          "nombres-style": "italic",
+          "etiqueta-color": "#5A4D72",
+          "hilo": "rgba(165, 139, 203, .6)",
+          "hilo-sobre": "#A58BCB",
+          "sello-chico": "#4F3D78",
+          "filete-color": "#A58BCB"
+        },
+        "portada": "hoja",
+        "frase": "cita",
+        "fondo": "mariposas"
+      },
+      "fotos": {
+        "_nota": "TODO-FOTO-REAL: fotos de muestra (Javier González en Unsplash).",
+        "portada": {
+          "nombre": "jardin",
+          "anchos": [
+            640,
+            1280
+          ],
+          "ancho": 1280,
+          "alto": 1920,
+          "foco": "50% 30%",
+          "alt": "La quinceañera con vestido lila y corona, en un jardín de flores"
+        },
+        "intermedia": {
+          "nombre": "corona",
+          "anchos": [
+            640,
+            1280
+          ],
+          "ancho": 1280,
+          "alto": 1920,
+          "foco": "50% 30%",
+          "alt": "La quinceañera de espaldas mira por encima del hombro, con su corona"
+        },
+        "galeria": [
+          {
+            "nombre": "ramo",
+            "anchos": [
+              640,
+              1280
+            ],
+            "ancho": 1280,
+            "alto": 1920,
+            "foco": "50% 30%",
+            "alt": "La quinceañera levanta su ramo frente a un invernadero"
+          },
+          {
+            "nombre": "fuente",
+            "anchos": [
+              640,
+              1280
+            ],
+            "ancho": 1280,
+            "alto": 1920,
+            "foco": "50% 35%",
+            "alt": "La quinceañera de espaldas frente a una fuente"
+          },
+          {
+            "nombre": "arcos",
+            "anchos": [
+              640,
+              1280
+            ],
+            "ancho": 1280,
+            "alto": 1920,
+            "foco": "50% 40%",
+            "alt": "La quinceañera bajo un pasillo de arcos"
+          }
+        ]
+      },
+      "secciones": [
+        "portada",
+        "cuenta",
+        "frase",
+        "evento",
+        "calendario",
+        "vestimenta",
+        "foto",
+        "rsvp",
+        "regalos",
+        "mensajes",
+        "galeria",
+        "pie"
+      ],
+      "fraseSobres": "Tu compañía es mi mejor regalo. Si deseas tener un detalle conmigo, el día de la fiesta habrá una caja para sobres.",
+      "creditoFotos": "Javier González en Unsplash (fotos de muestra)",
+      "rsvp": {
+        "modo": "panel",
+        "respaldo": "whatsapp",
+        "telefono": null
+      }
+    }
+  ],
+  "familias": [
+    {
+      "id": "fam_01",
+      "eventoId": "evt_xv_sofia",
+      "nombre": "Familia Rodríguez",
+      "grupo": "Familia",
+      "telefono": "",
+      "codigo": "K7MQ4TX",
+      "pasesAsignados": 4,
+      "personas": [
+        {
+          "id": "p1",
+          "nombre": "Invitado 1",
+          "mesaId": null
+        },
+        {
+          "id": "p2",
+          "nombre": "Invitado 2",
+          "mesaId": null
+        },
+        {
+          "id": "p3",
+          "nombre": "Invitado 3",
+          "mesaId": null
+        },
+        {
+          "id": "p4",
+          "nombre": "Invitado 4",
+          "mesaId": null
+        }
+      ],
+      "abrioCuando": null,
+      "rsvp": {
+        "estado": "pendiente",
+        "pasesConfirmados": 0,
+        "nota": "",
+        "cuando": null
+      }
+    }
+  ],
+  "mesas": [],
+  "mensajes": [
+    {
+      "id": "msg_01",
+      "eventoId": "evt_xv_sofia",
+      "familiaId": "fam_01",
+      "autor": "Tu madrina",
+      "texto": "¡Qué orgullo verte llegar a tus quince! Ahí estaremos para bailar el vals contigo.",
+      "cuando": {
+        "dias": 2,
+        "hora": "20:10"
+      }
+    },
+    {
+      "id": "msg_02",
+      "eventoId": "evt_xv_sofia",
+      "familiaId": "fam_01",
+      "autor": "Tus primas",
+      "texto": "¡No nos perdemos tu fiesta por nada! Te queremos mucho.",
+      "cuando": {
+        "dias": 1,
+        "hora": "18:45"
+      }
+    }
+  ],
+  "regalos": [],
+  "actividad": []
+}
