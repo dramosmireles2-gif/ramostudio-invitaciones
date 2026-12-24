@@ -1,11 +1,13 @@
 {
-  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: nombre completo, iglesia y salón (dirección), ciudad, fotos, canción, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta), fecha límite para confirmar, quién invita. Sin invitados en el repo: los captura la familia desde el panel.",
+  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: nombre completo, dirección de la iglesia y del salón (los nombres salieron de los enlaces de Google de David), ciudad, fotos, canción, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta), fecha límite para confirmar, quién invita. Sin invitados en el repo: los captura la familia desde el panel.",
   "eventos": [
     {
       "id": "evt_xv_alicia",
       "slug": "xv-alicia",
       "tipo": "xv",
-      "anfitriones": ["Alicia"],
+      "anfitriones": [
+        "Alicia"
+      ],
       "titulo": "Alicia",
       "fecha": "2027-01-29T23:00:00.000Z",
       "hora": "17:00",
@@ -28,29 +30,48 @@
         {
           "id": "ceremonia",
           "tipo": "Misa",
-          "nombre": "Iglesia por confirmar",
+          "nombre": "Parroquia del Inmaculado Corazón de María",
           "direccion": "",
           "hora": "17:00",
-          "mapaUrl": null,
+          "mapaUrl": "https://share.google/4OI6Low4dMbBxFOeO",
           "coordenadas": null
         },
         {
           "id": "recepcion",
           "tipo": "Recepción",
-          "nombre": "Salón por confirmar",
+          "nombre": "Salón Sonora",
           "direccion": "",
           "hora": "20:00",
-          "mapaUrl": null,
+          "mapaUrl": "https://share.google/7AeN3bpO3vsN0AYBm",
           "coordenadas": null
         }
       ],
       "itinerario": [
-        { "hora": "17:00", "titulo": "Misa" },
-        { "hora": "20:00", "titulo": "Recepción" },
-        { "hora": "20:30", "titulo": "Entrada y presentación de Alicia", "destacado": true },
-        { "hora": "21:00", "titulo": "Vals y bailes sorpresa" },
-        { "hora": "22:15", "titulo": "Cena" },
-        { "hora": "23:00", "titulo": "Fiesta" }
+        {
+          "hora": "17:00",
+          "titulo": "Misa"
+        },
+        {
+          "hora": "20:00",
+          "titulo": "Recepción"
+        },
+        {
+          "hora": "20:30",
+          "titulo": "Entrada y presentación de Alicia",
+          "destacado": true
+        },
+        {
+          "hora": "21:00",
+          "titulo": "Vals y bailes sorpresa"
+        },
+        {
+          "hora": "22:15",
+          "titulo": "Cena"
+        },
+        {
+          "hora": "23:00",
+          "titulo": "Fiesta"
+        }
       ],
       "avisos": [
         {
@@ -69,7 +90,9 @@
       },
       "lluviaDeSobres": true,
       "fraseSobres": "Tu compañía es el regalo más importante para mí. Si deseas tener un detalle, puedes consultar mi mesa de regalos o participar en nuestra lluvia de sobres.",
-      "musica": { "src": null },
+      "musica": {
+        "src": null
+      },
       "tema": {
         "_nota": "PROPUESTA (pendiente OK de David): azul marino, negro y plateado de la clienta. Fondo perla con texto marino (14:1), bandas negras, la plata solo en filetes, hilos y el sello (nunca texto sobre el perla). El azul es de la quinceañera: en la página, no en la ropa de los invitados.",
         "clave": "xv-marino-plata",
@@ -112,7 +135,18 @@
         },
         "portada": "hoja"
       },
-      "secciones": ["portada", "cuenta", "evento", "programa", "calendario", "avisos", "vestimenta", "rsvp", "regalos", "pie"],
+      "secciones": [
+        "portada",
+        "cuenta",
+        "evento",
+        "programa",
+        "calendario",
+        "avisos",
+        "vestimenta",
+        "rsvp",
+        "regalos",
+        "pie"
+      ],
       "rsvp": {
         "modo": "panel",
         "soloConEnlace": true,
