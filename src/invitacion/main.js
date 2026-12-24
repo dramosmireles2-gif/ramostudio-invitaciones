@@ -21,9 +21,11 @@ import * as rsvp from './sections/rsvp.js';
 import * as regalos from './sections/regalos.js';
 import * as mensajes from './sections/mensajes.js';
 import * as pie from './sections/pie.js';
+import * as programa from './sections/programa.js';
+import * as avisos from './sections/avisos.js';
 
 // Cada evento elige sus secciones y su orden en evento.secciones.
-const SECCIONES = { portada, cuenta, frase, cancion, evento, calendario, vestimenta, foto, rsvp, regalos, galeria, mensajes, pie };
+const SECCIONES = { portada, cuenta, frase, cancion, evento, calendario, vestimenta, foto, rsvp, regalos, galeria, mensajes, pie, programa, avisos };
 const POR_DEFECTO = ['portada', 'cuenta', 'evento', 'calendario', 'vestimenta', 'rsvp', 'regalos', 'mensajes', 'pie'];
 // Modo muestra (?muestra=1, portafolio de la web): la misma invitación sin lo
 // que escribe o muestra datos de los invitados.

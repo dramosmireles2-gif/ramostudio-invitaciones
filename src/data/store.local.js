@@ -608,7 +608,7 @@ export async function regenerarCodigo(familiaId) {
   return copia(f);
 }
 
-export async function confirmarAsistencia(eventoId, codigo, { asiste, pasesConfirmados = 0, nota = '' }) {
+export async function confirmarAsistencia(eventoId, codigo, { asiste, pasesConfirmados = 0, nota = '', asistentes = [] }) {
   await asegurarFamilia(eventoId, codigo);
   const c = normalizarCodigo(codigo);
   const f = estado().familias.find((x) => x.eventoId === eventoId && x.codigo === c);
@@ -625,6 +625,9 @@ export async function confirmarAsistencia(eventoId, codigo, { asiste, pasesConfi
     nota: String(nota ?? '').trim(),
     fecha: new Date().toISOString(),
   };
+  // Nombres completos de quienes asisten (evento.rsvp.pedirNombres).
+  const nombres = asiste ? (asistentes ?? []).map((n) => String(n ?? '').trim().slice(0, 120)).filter(Boolean).slice(0, pases) : [];
+  if (nombres.length) f.rsvp.asistentes = nombres;
   // Quien no asiste deja libre su lugar.
   for (const p of personasDe(f)) if (!p.ocupa) f.personas.find((x) => x.id === p.id).mesaId = null;
 

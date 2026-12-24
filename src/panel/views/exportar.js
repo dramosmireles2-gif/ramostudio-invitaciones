@@ -113,9 +113,10 @@ export async function montar(destino, ctx) {
     const lista = elegida === 'conf' ? confirmadas : familias;
     return [resumen(), {
       nombre: elegida === 'conf' ? 'Confirmados' : 'Invitados',
-      filas: [['Familia', 'Grupo', 'Estado', 'Pases', 'Confirmados', 'Mesa', 'WhatsApp', 'Enlace de invitación', 'Mensaje'],
+      filas: [['Familia', 'Grupo', 'Estado', 'Pases', 'Confirmados', 'Mesa', 'WhatsApp', 'Enlace de invitación', 'Mensaje', 'Quiénes asistirán'],
         ...lista.map((f) => [f.nombre, f.grupo ?? '', ESTADO[f.rsvp.estado], f.pasesAsignados, f.rsvp.pasesConfirmados,
-          f.rsvp.estado === 'no_asiste' ? '' : mesa(f), f.telefono ?? '', enlace(f), mensaje(f)])],
+          f.rsvp.estado === 'no_asiste' ? '' : mesa(f), f.telefono ?? '', enlace(f), mensaje(f),
+          f.rsvp.estado === 'confirmado' ? (f.rsvp.asistentes ?? []).join(', ') : ''])],
     }];
   }
 
