@@ -4,8 +4,8 @@ Datos de la clienta (vía David, 24/12/2026). Lo marcado PENDIENTE no se inventa
 
 - Evento: XV años. Nombre en la invitación: «Alicia» (PENDIENTE: ¿nombre completo?).
 - Fecha: viernes 29 de enero de 2027. Misa 5:00 p. m., recepción 8:00 p. m.
-- Ciudad: PENDIENTE (se supuso zona America/Monterrey).
-- Lugares: misa en la Parroquia del Inmaculado Corazón de María y recepción en el Salón Sonora (de los enlaces de Google de David; «Cómo llegar» abre esos enlaces). PENDIENTE: dirección y ciudad.
+- Ciudad: Ciudad de México (zona America/Mexico_City).
+- Lugares: misa en la Parroquia del Inmaculado Corazón de María y recepción en el Salón Sonora (de los enlaces de Google de David; «Cómo llegar» abre esos enlaces). Salón: Av. Sonora 13, Roma Nte., Cuauhtémoc, CDMX. PENDIENTE: dirección de la parroquia.
 - Colores: azul marino, negro y plateado. El azul en la ropa es solo de la quinceañera.
 - Programa: 5:00 Misa · 8:00 Recepción · 8:30 Entrada y presentación de Alicia · 9:00 Vals y bailes sorpresa · 10:15 Cena · 11:00 Fiesta.
 - RSVP: por familia con lugares asignados; se confirma con el nombre completo de cada persona; no se admiten personas adicionales.

@@ -1,5 +1,5 @@
 {
-  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: nombre completo, dirección de la iglesia y del salón (los nombres salieron de los enlaces de Google de David), ciudad, fotos, canción, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta), fecha límite para confirmar, quién invita. Sin invitados en el repo: los captura la familia desde el panel.",
+  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: nombre completo, dirección de la iglesia y del salón (los nombres salieron de los enlaces de Google de David), fotos, canción, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta), fecha límite para confirmar, quién invita. Sin invitados en el repo: los captura la familia desde el panel.",
   "eventos": [
     {
       "id": "evt_xv_alicia",
@@ -11,8 +11,8 @@
       "titulo": "Alicia",
       "fecha": "2027-01-29T23:00:00.000Z",
       "hora": "17:00",
-      "zonaHoraria": "America/Monterrey",
-      "ciudad": "",
+      "zonaHoraria": "America/Mexico_City",
+      "ciudad": "Ciudad de México",
       "textos": {
         "etiqueta": "Mis XV años",
         "programaEtiqueta": "29 de enero",
@@ -40,7 +40,7 @@
           "id": "recepcion",
           "tipo": "Recepción",
           "nombre": "Salón Sonora",
-          "direccion": "",
+          "direccion": "Av. Sonora 13, Roma Nte., Cuauhtémoc, 06700 Ciudad de México, CDMX",
           "hora": "20:00",
           "mapaUrl": "https://share.google/7AeN3bpO3vsN0AYBm",
           "coordenadas": null
