@@ -365,3 +365,7 @@ button.mesa-mini__lugar::after { content: ""; position: absolute; inset: -5px; b
   .mas--ancha { max-width: 1040px; }
 }
 .datos-evento__mapa { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+
+/* Nombres que escribió la familia al confirmar (evento.rsvp.pedirNombres). */
+.ficha__asistentes { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line-hair); }
+.ficha__asistentes ol { margin: 0; padding-left: 22px; }

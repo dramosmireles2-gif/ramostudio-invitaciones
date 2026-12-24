@@ -158,6 +158,10 @@ export async function montar(destino, ctx) {
         <div class="ficha__lista">
           ${dato(f.pasesAsignados, 'Pases asignados')}${dato(f.rsvp.pasesConfirmados, 'Confirmados')}${dato(f.mesa ?? 'Sin mesa', 'Mesa')}
         </div>
+        ${f.rsvp.estado === 'confirmado' && f.rsvp.asistentes?.length ? crudo(html`<div class="ficha__asistentes">
+          <div class="label">Quiénes asistirán</div>
+          <ol class="t-body">${f.rsvp.asistentes.map((n) => crudo(html`<li>${n}</li>`))}</ol>
+        </div>`) : ''}
       </div>
       ${f.msg ? crudo(paperNote({ name: 'Su mensaje', date: f.msgFecha, msg: f.msg })) : ''}
       <div class="sheet ficha__enlace">

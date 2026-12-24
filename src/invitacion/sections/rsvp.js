@@ -9,6 +9,11 @@
 // - evento.rsvp.modo "whatsapp" (respaldo si no hay backend): abre WhatsApp de
 //   los novios con el mensaje ya escrito ("Confirmamos 3 personas de la
 //   familia Hernández."). El invitado solo lo envía.
+// - evento.rsvp.pedirNombres: con enlace personal, un campo por persona para
+//   el nombre completo de quien asiste (se guarda en rsvp.asistentes y lo ven
+//   los anfitriones en su panel y en el Excel).
+// - evento.rsvp.avisoPases: frase bajo los lugares reservados (p. ej. "No se
+//   admitirán personas adicionales").
 import { fechaInvitacion } from '../../lib/fechas.js';
 import { enlaceWhatsApp, rutaAvisoPrivacidad } from '../../lib/links.js';
 import { html, crudo } from '../../lib/dom.js';
@@ -23,8 +28,9 @@ function deQuien(nombre) {
   return m ? `de la familia ${m[1]}` : `de parte de ${nombre.trim()}`;
 }
 
-export function mensajeConfirmacion(nombre, personas) {
-  return `Confirmamos ${plural(personas, 'persona', 'personas')} ${deQuien(nombre)}.`;
+export function mensajeConfirmacion(nombre, personas, asistentes = []) {
+  const quienes = asistentes.length ? `: ${asistentes.join(', ')}` : '';
+  return `Confirmamos ${plural(personas, 'persona', 'personas')} ${deQuien(nombre)}${quienes}.`;
 }
 
 export function mensajeNoAsiste(nombre) {
@@ -52,6 +58,12 @@ export function montar(contenedor, { evento, familia, data }) {
     ? crudo(html`<p class="rsvp__limite">Les pedimos confirmar antes del <strong>${fechaInvitacion(evento.fechaLimiteRsvp, evento.zonaHoraria).replace(/^./, (c) => c.toLowerCase())}</strong>.</p>`)
     : '';
   const previa = respuestaPrevia(familia);
+  const pedirNombres = !!(familia && evento.rsvp?.pedirNombres);
+  const nombresPrevios = familia?.rsvp?.asistentes ?? [];
+  const campoNombre = (i) => html`<div class="field rsvp__asistente">
+    <label class="field__label" for="rsvp-asistente-${i}">${`Nombre completo · persona ${i + 1}`}</label>
+    <input class="field__control" id="rsvp-asistente-${i}" name="asistente" autocomplete="off" autocapitalize="words" value="${nombresPrevios[i] ?? ''}">
+  </div>`;
 
   if (!familia && !porWhatsApp && evento.rsvp?.soloConEnlace) {
     contenedor.innerHTML = html`
@@ -68,6 +80,7 @@ export function montar(contenedor, { evento, familia, data }) {
       ${familia
         ? crudo(html`<p class="rsvp__familia">${familia.nombre}</p>
           <p class="rsvp__pases">${familia.pasesAsignados === 1 ? 'Tenemos 1 lugar reservado para ustedes.' : `Tenemos ${familia.pasesAsignados} lugares reservados para ustedes.`}</p>
+          ${evento.rsvp?.avisoPases ? crudo(html`<p class="rsvp__aviso-pases">${evento.rsvp.avisoPases}</p>`) : ''}
           ${previa ? crudo(html`<p class="rsvp__previa">${previa}</p>`) : ''}`)
         : crudo(html`<div class="field">
             <label class="field__label" for="rsvp-nombre">${t.rsvpNombre}</label>
@@ -82,6 +95,11 @@ export function montar(contenedor, { evento, familia, data }) {
           <button type="button" class="rsvp__paso" data-paso="1" aria-label="Una persona más">+</button>
         </div>
       </div>
+      ${pedirNombres ? crudo(html`<fieldset class="rsvp__asistentes">
+        <legend class="field__label">¿Quiénes asistirán?</legend>
+        <div data-asistentes></div>
+        <p class="rsvp__error" id="rsvp-error-nombres" hidden>Escriban el nombre completo de cada persona que asistirá.</p>
+      </fieldset>`) : ''}
       <button type="submit" class="btn btn--lg btn--full">${porWhatsApp ? 'Confirmar por WhatsApp' : 'Confirmar asistencia'}</button>
       <button type="button" class="btn btn--quiet btn--full" data-no-asiste>No podremos asistir</button>
       ${porWhatsApp ? crudo('<p class="rsvp__nota">Se abre WhatsApp con el mensaje listo. Solo tienen que enviarlo.</p>') : ''}
@@ -92,8 +110,26 @@ export function montar(contenedor, { evento, familia, data }) {
   const form = contenedor.querySelector('form');
   const numero = form.querySelector('.rsvp__numero');
   const gracias = form.querySelector('.rsvp__gracias');
+  const cajaNombres = form.querySelector('[data-asistentes]');
+  const pintarNombres = () => {
+    if (!cajaNombres) return;
+    // Se conserva lo ya escrito al subir o bajar el número.
+    const escritos = [...cajaNombres.querySelectorAll('input')].map((x) => x.value);
+    cajaNombres.innerHTML = Array.from({ length: personas }, (_, i) => campoNombre(i)).join('');
+    cajaNombres.querySelectorAll('input').forEach((x, i) => { if (escritos[i] !== undefined) x.value = escritos[i]; });
+  };
+  const leerNombres = () => {
+    if (!cajaNombres) return [];
+    const campos = [...cajaNombres.querySelectorAll('input')];
+    const vacio = campos.find((x) => x.value.trim().split(/\s+/).filter(Boolean).length < 2);
+    form.querySelector('#rsvp-error-nombres').hidden = !vacio;
+    campos.forEach((x) => x.toggleAttribute('aria-invalid', x.value.trim().split(/\s+/).filter(Boolean).length < 2));
+    if (vacio) { vacio.focus(); return null; }
+    return campos.map((x) => x.value.trim().replace(/\s+/g, ' '));
+  };
   const pintar = () => {
     numero.textContent = personas;
+    pintarNombres();
     form.querySelector('[data-paso="-1"]').disabled = personas <= 1;
     form.querySelector('[data-paso="1"]').disabled = personas >= maximo;
   };
@@ -119,13 +155,15 @@ export function montar(contenedor, { evento, familia, data }) {
   async function responder(asiste) {
     const nombre = nombreFamilia();
     if (!nombre) return;
+    const asistentes = asiste ? leerNombres() : [];
+    if (!asistentes) return;
     if (porWhatsApp) {
-      const texto = asiste ? mensajeConfirmacion(nombre, personas) : mensajeNoAsiste(nombre);
+      const texto = asiste ? mensajeConfirmacion(nombre, personas, asistentes) : mensajeNoAsiste(nombre);
       window.open(enlaceWhatsApp(texto, evento.rsvp.telefono ?? ''), '_blank', 'noopener');
       return;
     }
     try {
-      if (familia) await data.confirmarAsistencia(evento.id, familia.codigo, { asiste, pasesConfirmados: personas });
+      if (familia) await data.confirmarAsistencia(evento.id, familia.codigo, { asiste, pasesConfirmados: personas, asistentes });
       else await data.confirmarSinEnlace(evento.id, { nombre, asiste, pasesConfirmados: personas });
       gracias.textContent = asiste
         ? `¡Gracias! ${novios} ya saben que van ${plural(personas, 'persona', 'personas')}.`

@@ -1,0 +1,181 @@
+{
+  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: nombre completo, dirección de la iglesia y del salón (los nombres salieron de los enlaces de Google de David), fotos, canción, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta), fecha límite para confirmar, quién invita. Sin invitados en el repo: los captura la familia desde el panel.",
+  "eventos": [
+    {
+      "id": "evt_xv_alicia",
+      "slug": "xv-alicia",
+      "tipo": "xv",
+      "anfitriones": [
+        "Alicia"
+      ],
+      "titulo": "Alicia",
+      "fecha": "2027-01-29T23:00:00.000Z",
+      "hora": "17:00",
+      "zonaHoraria": "America/Mexico_City",
+      "ciudad": "Ciudad de México",
+      "textos": {
+        "etiqueta": "Mis XV años",
+        "programaEtiqueta": "29 de enero",
+        "programa": "Programa de la celebración",
+        "regalosTitulo": "Mesa de regalos y lluvia de sobres",
+        "regalosOrden": "tiendas-primero",
+        "regalosTransferencia": "Si prefieres realizar una transferencia, te compartimos los datos bancarios.",
+        "regalosCierre": "¡Muchas gracias por tu cariño y por formar parte de este día tan especial!"
+      },
+      "og": {
+        "titulo": "XV años de Alicia",
+        "descripcion": "Viernes 29 de enero de 2027. Abre tu invitación y confirma tu asistencia."
+      },
+      "sedes": [
+        {
+          "id": "ceremonia",
+          "tipo": "Misa",
+          "nombre": "Parroquia del Inmaculado Corazón de María",
+          "direccion": "",
+          "hora": "17:00",
+          "mapaUrl": "https://share.google/4OI6Low4dMbBxFOeO",
+          "coordenadas": null
+        },
+        {
+          "id": "recepcion",
+          "tipo": "Recepción",
+          "nombre": "Salón Sonora",
+          "direccion": "Av. Sonora 13, Roma Nte., Cuauhtémoc, 06700 Ciudad de México, CDMX",
+          "hora": "20:00",
+          "mapaUrl": "https://share.google/7AeN3bpO3vsN0AYBm",
+          "coordenadas": null
+        }
+      ],
+      "itinerario": [
+        {
+          "hora": "17:00",
+          "titulo": "Misa"
+        },
+        {
+          "hora": "20:00",
+          "titulo": "Recepción"
+        },
+        {
+          "hora": "20:30",
+          "titulo": "Entrada y presentación de Alicia",
+          "destacado": true
+        },
+        {
+          "hora": "21:00",
+          "titulo": "Vals y bailes sorpresa"
+        },
+        {
+          "hora": "22:15",
+          "titulo": "Cena"
+        },
+        {
+          "hora": "23:00",
+          "titulo": "Fiesta"
+        }
+      ],
+      "avisos": [
+        {
+          "titulo": "Puntualidad",
+          "texto": "Nos encantará que nos acompañen desde el inicio de esta celebración. Les agradecemos llegar puntualmente para que puedan disfrutar de cada momento y no perderse la entrada y presentación de Alicia."
+        },
+        {
+          "titulo": "Niños menores de 6 años",
+          "texto": "Los niños menores de 6 años son bienvenidos; sin embargo, deberán permanecer en todo momento bajo la supervisión directa de sus padres o adultos responsables, quienes estarán a cargo de su cuidado y comportamiento durante el evento.\n\nSi no pueden garantizar esta supervisión durante toda la celebración, les pedimos amablemente considerar no asistir con menores de esta edad.\n\nAgradecemos mucho su comprensión y cooperación."
+        }
+      ],
+      "vestimenta": {
+        "codigo": "Cóctel formal",
+        "detalle": "con pequeños toques plateados",
+        "nota": "Les pedimos reservar el color azul, en cualquiera de sus tonalidades, exclusivamente para la quinceañera, por lo que agradeceremos evitar prendas y accesorios de este color."
+      },
+      "lluviaDeSobres": true,
+      "fraseSobres": "Tu compañía es el regalo más importante para mí. Si deseas tener un detalle, puedes consultar mi mesa de regalos o participar en nuestra lluvia de sobres.",
+      "musica": {
+        "src": null
+      },
+      "tema": {
+        "_nota": "PROPUESTA (pendiente OK de David): azul marino, negro y plateado de la clienta. Fondo perla con texto marino (14:1), bandas negras, la plata solo en filetes, hilos y el sello (nunca texto sobre el perla). El azul es de la quinceañera: en la página, no en la ropa de los invitados.",
+        "clave": "xv-marino-plata",
+        "acento": "#8E97A6",
+        "monograma": "A",
+        "colores": {
+          "bg": "#EEF0F4",
+          "surface": "#F8F9FB",
+          "surface2": "#DDE1E8",
+          "line": "rgba(20, 34, 63, .16)",
+          "text": "#14223F",
+          "text2": "#46526B",
+          "accent": "#8E97A6",
+          "action": "#14223F",
+          "onAction": "#F8F9FB",
+          "band": "#0D0F14",
+          "onBand": "#ECEEF2",
+          "onBand2": "#B9C0CC",
+          "envelope": "#14223F",
+          "onEnvelope": "#ECEEF2",
+          "onEnvelope2": "#B9C0CC",
+          "liner": "#0D0F14",
+          "liner2": "#B9C0CC",
+          "seal": "#C3C9D3",
+          "onSeal": "#14223F",
+          "card": "#F8F9FB"
+        },
+        "fuentes": {
+          "title": "Playfair Display",
+          "script": "Playfair Display",
+          "data": "Montserrat"
+        },
+        "variables": {
+          "nombres-style": "italic",
+          "etiqueta-color": "#46526B",
+          "hilo": "rgba(142, 151, 166, .6)",
+          "hilo-sobre": "#B9C0CC",
+          "sello-chico": "#C3C9D3",
+          "filete-color": "#8E97A6"
+        },
+        "portada": "hoja"
+      },
+      "secciones": [
+        "portada",
+        "cuenta",
+        "evento",
+        "programa",
+        "calendario",
+        "avisos",
+        "vestimenta",
+        "rsvp",
+        "regalos",
+        "pie"
+      ],
+      "rsvp": {
+        "modo": "panel",
+        "soloConEnlace": true,
+        "pedirNombres": true,
+        "avisoPases": "Los lugares son personales: no se admitirán personas adicionales a los lugares asignados.",
+        "respaldo": "whatsapp",
+        "telefono": null
+      }
+    }
+  ],
+  "familias": [],
+  "mesas": [],
+  "mensajes": [],
+  "regalos": [
+    {
+      "id": "reg_amazon",
+      "eventoId": "evt_xv_alicia",
+      "tipo": "mesa",
+      "titulo": "Amazon",
+      "detalle": "Mesa de regalos de Alicia",
+      "url": "https://www.amazon.com.mx/registries/gl/guest-view/BOVXZO4RUBJL"
+    },
+    {
+      "id": "reg_transferencia",
+      "eventoId": "evt_xv_alicia",
+      "tipo": "transferencia",
+      "titulo": "Transferencia",
+      "detalle": "Número de cuenta: 4189 1431 5978 4605"
+    }
+  ],
+  "actividad": []
+}

@@ -1,3 +1,6 @@
+// Textos opcionales en evento.textos: regalosTitulo, regalosTransferencia (la
+// frase antes de la cuenta), regalosCierre (el agradecimiento final) y
+// regalosOrden "tiendas-primero" (la mesa de regalos antes de la cuenta).
 // Regalos: la lluvia de sobres (frase de los novios) y las opciones que
 // capturaron en su panel: transferencia (con "Copiar CLABE"), y mesas o listas
 // de regalos (Liverpool, Amazon…) con su botón. Lo que diga "por confirmar"
@@ -55,14 +58,19 @@ export async function montar(contenedor, { evento, data, muestra }) {
   if (!evento.lluviaDeSobres && !regalos.length) return contenedor.remove();
   const cuentas = regalos.filter((r) => r.tipo === 'transferencia');
   const tiendas = regalos.filter((r) => r.tipo !== 'transferencia');
+  const t = evento.textos ?? {};
+  const tiendasHtml = tiendas.length ? html`<div class="regalos__tiendas">${tiendas.map((r) => crudo(mesa(r)))}</div>` : '';
   contenedor.className = 'regalos';
   contenedor.innerHTML = html`
     ${evento.lluviaDeSobres ? crudo(LLUVIA) : ''}
-    <h2 class="ev-titulo">${evento.lluviaDeSobres ? 'Lluvia de sobres' : 'Mesa de regalos'}</h2>
+    <h2 class="ev-titulo">${t.regalosTitulo ?? (evento.lluviaDeSobres ? 'Lluvia de sobres' : 'Mesa de regalos')}</h2>
     ${evento.lluviaDeSobres && evento.fraseSobres ? crudo(html`<p class="regalos__frase">${evento.fraseSobres}</p>`) : ''}
-    ${regalos.length && evento.lluviaDeSobres ? crudo('<p class="regalos__tambien">Si lo prefieren, también pueden hacerlo así:</p>') : ''}
+    ${t.regalosOrden === 'tiendas-primero' ? crudo(tiendasHtml) : ''}
+    ${cuentas.length && t.regalosTransferencia ? crudo(html`<p class="regalos__tambien">${t.regalosTransferencia}</p>`)
+      : regalos.length && evento.lluviaDeSobres ? crudo('<p class="regalos__tambien">Si lo prefieren, también pueden hacerlo así:</p>') : ''}
     ${cuentas.map((r) => crudo(transferencia(r)))}
-    ${tiendas.length ? crudo(html`<div class="regalos__tiendas">${tiendas.map((r) => crudo(mesa(r)))}</div>`) : ''}
+    ${t.regalosOrden === 'tiendas-primero' ? '' : crudo(tiendasHtml)}
+    ${t.regalosCierre ? crudo(html`<p class="regalos__cierre">${t.regalosCierre}</p>`) : ''}
     <p class="regalos__aviso" role="status" hidden></p>`;
 
   const aviso = contenedor.querySelector('.regalos__aviso');
@@ -71,9 +79,9 @@ export async function montar(contenedor, { evento, data, muestra }) {
     if (!b) return;
     try {
       await navigator.clipboard.writeText(b.dataset.copiar);
-      b.textContent = 'CLABE copiada';
+      b.textContent = b.dataset.copiar.length === 18 ? 'CLABE copiada' : 'Cuenta copiada';
     } catch {
-      aviso.textContent = `CLABE: ${b.dataset.copiar}`;
+      aviso.textContent = `${b.dataset.copiar.length === 18 ? 'CLABE' : 'Cuenta'}: ${b.dataset.copiar}`;
       aviso.hidden = false;
     }
   });

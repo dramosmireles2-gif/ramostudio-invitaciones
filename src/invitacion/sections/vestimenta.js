@@ -20,5 +20,6 @@ export function montar(contenedor, { evento }) {
     ${evento.tema?.vestimenta === 'sombrero' ? crudo(SOMBRERO) : ''}
     <p class="ev-etiqueta">Código de vestimenta</p>
     <h2 class="vestimenta__codigo">${v.codigo}</h2>
-    ${v.detalle ? crudo(html`<p class="vestimenta__detalle">${v.detalle}</p>`) : ''}`;
+    ${v.detalle ? crudo(html`<p class="vestimenta__detalle">${v.detalle}</p>`) : ''}
+    ${v.nota ? crudo(html`<p class="vestimenta__nota">${v.nota}</p>`) : ''}`;
 }

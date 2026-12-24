@@ -465,6 +465,32 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .vestimenta__codigo { font-family: var(--ev-font-title); font-weight: 500; font-size: 48px; line-height: 1.05; color: var(--ev-on-band); }
 .vestimenta__detalle { font-family: var(--ev-font-title); font-style: italic; font-size: 30px; color: var(--ev-on-band); }
 
+/* Larga, con el texto de los anfitriones (p. ej. el color reservado). */
+.vestimenta__nota { max-width: 32ch; margin-top: 6px; font-size: 17px; line-height: 1.55; color: var(--ev-on-band-2, var(--ev-on-band)); }
+
+/* Programa (ver programa.js): hora · punto · momento, con un hilo vertical. */
+.programa { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 24px; text-align: center; }
+.programa__lista { list-style: none; margin: 18px 0 0; padding: 0; width: 100%; max-width: 360px; position: relative; }
+.programa__lista::before {
+  content: ""; position: absolute; top: 14px; bottom: 14px; left: 104px; width: 1.5px;
+  background: var(--ev-hilo, var(--ev-line));
+}
+.programa__momento { display: grid; grid-template-columns: 92px 24px 1fr; align-items: center; gap: 0; min-height: 60px; text-align: left; }
+.programa__hora { justify-self: end; padding-right: 2px; font-size: 15px; font-weight: var(--fw-semibold); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--ev-text-2); white-space: nowrap; }
+.programa__punto {
+  position: relative; justify-self: center; width: 11px; height: 11px; border-radius: 50%;
+  border: 1.5px solid var(--ev-filete-color, var(--ev-accent)); background: var(--ev-bg);
+}
+.programa__titulo { padding-left: 10px; font-family: var(--ev-font-title); font-size: 22px; line-height: 1.25; color: var(--ev-text); }
+.programa__momento--destacado .programa__punto { width: 15px; height: 15px; background: var(--ev-filete-color, var(--ev-accent)); }
+.programa__momento--destacado .programa__titulo { font-style: italic; }
+
+/* Avisos (ver avisos.js): notas de los anfitriones, separadas por un filete. */
+.avisos { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 48px 28px; text-align: center; background: var(--ev-surface); }
+.aviso { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 34ch; }
+.aviso__titulo { font-family: var(--ev-font-title); font-weight: 500; font-size: 32px; line-height: 1.12; color: var(--ev-text); }
+.aviso__texto { font-size: 17px; line-height: 1.6; color: var(--ev-text); }
+
 /* Foto intermedia --------------------------------------------------------- */
 .foto-intermedia__img img { width: 100%; height: auto; }
 
@@ -477,6 +503,10 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .rsvp__form [hidden] { display: none; }
 .rsvp__familia { font-family: var(--ev-font-title); font-size: 30px; line-height: 1.2; color: var(--ev-text); }
 .rsvp__pases { font-size: 17px; color: var(--ev-text-2); }
+.rsvp__aviso-pases { font-size: 16px; line-height: 1.5; color: var(--ev-text); max-width: 32ch; margin: 0 auto; }
+.rsvp__asistentes { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.rsvp__asistentes legend { margin-bottom: 4px; }
+.rsvp__asistentes [data-asistentes] { display: flex; flex-direction: column; gap: 12px; }
 .rsvp__previa { font-size: 16px; color: var(--ev-text); padding: 12px 16px; border: 1.5px dashed var(--ev-hilo, var(--ev-line)); border-radius: 4px; }
 .rsvp__gracias:focus { outline: none; }
 .rsvp .field { text-align: left; }
@@ -535,6 +565,7 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .regalos__tiendas .regalo:only-child { grid-column: 1 / -1; }
 .regalo__tienda { font-family: var(--ev-font-title); font-size: 26px; line-height: 1.1; color: var(--ev-text); }
 .regalo__detalle { font-size: 15px; line-height: 1.4; color: var(--ev-text-2); }
+.regalos__cierre { font-family: var(--ev-font-title); font-style: italic; font-size: 20px; line-height: 1.45; color: var(--ev-text); max-width: 30ch; margin-top: 6px; }
 .regalos__aviso { font-size: 16px; color: var(--ev-text); }
 
 /* Galería: una a lo ancho y luego un par, sin recorte (ver galeria.js). */
