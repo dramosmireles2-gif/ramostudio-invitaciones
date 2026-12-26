@@ -1,4 +1,5 @@
-// Portada: foto de la pareja, nombres, fecha, hora y ciudad. Con la cuenta
+// Portada: foto de la pareja, nombres (y evento.nombreCompleto, si lo hay, en
+// etiqueta bajo el nombre), fecha, hora y ciudad. Con la cuenta
 // regresiva, cabe en los dos primeros pantallazos (quién, cuándo, dónde).
 // Con tema.portada "hoja", el texto va en una hoja de papel con pespunte que se
 // monta sobre la orilla de abajo de la foto (sin recortarla).
@@ -43,6 +44,7 @@ export function montar(contenedor, { evento }) {
     <div class="portada__texto">
       <p class="ev-etiqueta">${textos(evento).etiqueta}</p>
       <h1 class="portada__nombres" tabindex="-1">${evento.titulo}</h1>
+      ${evento.nombreCompleto ? crudo(html`<p class="portada__nombre-completo">${evento.nombreCompleto}</p>`) : ''}
       <p class="portada__fecha">${fechaInvitacion(evento.fecha, evento.zonaHoraria)}</p>
       <span class="ev-filete" aria-hidden="true"></span>
       <p class="portada__lugar">${horaTexto(evento.hora)}${evento.ciudad ? ` · ${evento.ciudad}` : ''}</p>

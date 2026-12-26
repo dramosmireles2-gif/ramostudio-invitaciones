@@ -1,5 +1,5 @@
 {
-  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: nombre completo, dirección de la iglesia y del salón (los nombres salieron de los enlaces de Google de David), fotos, canción, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta), fecha límite para confirmar, quién invita. Sin invitados en el repo: los captura la familia desde el panel.",
+  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: dirección de la parroquia, fotos, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta). Sin invitados en el repo: los captura la familia desde el panel.",
   "eventos": [
     {
       "id": "evt_xv_alicia",
@@ -91,7 +91,8 @@
       "lluviaDeSobres": true,
       "fraseSobres": "Tu compañía es el regalo más importante para mí. Si deseas tener un detalle, puedes consultar mi mesa de regalos o participar en nuestra lluvia de sobres.",
       "musica": {
-        "src": null
+        "youtube": "obBXhTwFsKQ",
+        "_nota": "Video que mandó la clienta (24/12/2026). PENDIENTE: título y artista, y confirmar que es el video oficial."
       },
       "tema": {
         "_nota": "PROPUESTA (pendiente OK de David): azul marino, negro y plateado de la clienta. Fondo perla con texto marino (14:1), bandas negras, la plata solo en filetes, hilos y el sello (nunca texto sobre el perla). El azul es de la quinceañera: en la página, no en la ropa de los invitados.",
@@ -138,6 +139,7 @@
       "secciones": [
         "portada",
         "cuenta",
+        "menciones",
         "evento",
         "programa",
         "calendario",
@@ -145,6 +147,7 @@
         "vestimenta",
         "rsvp",
         "regalos",
+        "cancion",
         "pie"
       ],
       "rsvp": {
@@ -154,7 +157,25 @@
         "avisoPases": "Los lugares son personales: no se admitirán personas adicionales a los lugares asignados.",
         "respaldo": "whatsapp",
         "telefono": null
-      }
+      },
+      "nombreCompleto": "Olga Alicia Rodríguez Balderas",
+      "fechaLimiteRsvpDiasAntes": 6,
+      "menciones": [
+        {
+          "titulo": "Mis papás",
+          "nombres": [
+            "Marta Alicia Balderas Ortiz",
+            "Gregorio Rodríguez Alviro"
+          ]
+        },
+        {
+          "titulo": "Mis padrinos",
+          "nombres": [
+            "Araceli Balderas Ortiz",
+            "Samuel Sánchez Ortega"
+          ]
+        }
+      ]
     }
   ],
   "familias": [],

@@ -109,7 +109,7 @@ publica.
 - Textos en español de México.
 - **Cada evento arma su invitación desde `evento.json`:** `secciones` (cuáles y en qué
   orden), `tema` (colores, fuentes, `variables` → `--ev-*`, `portada: "hoja"`, `frase: "cita"`, `vestimenta: "sombrero"`, `fondo: "sombras"`, `sede: "lugar-primero"`), `fotos` (portada,
-  intermedia), `rsvp.modo: "whatsapp"` (respaldo sin backend), `rsvp.soloConEnlace` (cupo limitado: sin enlace personal no se confirma), `rsvp.pedirNombres` (nombre completo de cada persona que asiste, en `rsvp.asistentes`), `rsvp.avisoPases`, `itinerario` (sección `programa`), `avisos` (sección `avisos`: puntualidad, niños…) y `creditoFotos`. Las
+  intermedia), `rsvp.modo: "whatsapp"` (respaldo sin backend), `rsvp.soloConEnlace` (cupo limitado: sin enlace personal no se confirma), `rsvp.pedirNombres` (nombre completo de cada persona que asiste, en `rsvp.asistentes`), `rsvp.avisoPases`, `itinerario` (sección `programa`), `menciones` (papás, padrinos), `nombreCompleto` (bajo el nombre en la portada), `avisos` (sección `avisos`: puntualidad, niños…) y `creditoFotos`. Las
   secciones de `src/invitacion/sections/` son las mismas para todos.
 - **Otros tipos de evento** (`tipo`: `boda`, `xv`, `babyshower`): los textos que cambian
   ("Nos casamos", "Ceremonia y recepción", "los novios", el WhatsApp del panel…) salen de

@@ -11,7 +11,7 @@ export function montar(contenedor, { evento, musica }) {
   contenedor.className = 'cancion';
   contenedor.innerHTML = html`
     <p class="ev-etiqueta">Música de fondo</p>
-    <p class="cancion__titulo"><em>${m.titulo}</em>${m.artista ? crudo(html` · ${m.artista}`) : ''}</p>
+    ${m.titulo ? crudo(html`<p class="cancion__titulo"><em>${m.titulo}</em>${m.artista ? crudo(html` · ${m.artista}`) : ''}</p>`) : ''}
     <div class="cancion__marco"><div class="cancion__video"></div></div>`;
   musica.montarReproductor(contenedor.querySelector('.cancion__video'));
 }
