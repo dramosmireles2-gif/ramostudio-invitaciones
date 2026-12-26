@@ -248,6 +248,7 @@ body.con-sobre { overflow: hidden; }
   font-size: 54px; line-height: 1.05; color: var(--ev-text);
 }
 .portada__fecha { font-family: var(--ev-font-title); font-size: 22px; line-height: 1.3; color: var(--ev-text); }
+.portada__nombre-completo { margin-top: -6px; font-size: 13px; font-weight: var(--fw-semibold); letter-spacing: .18em; text-transform: uppercase; color: var(--ev-etiqueta-color, var(--ev-text-2)); }
 .portada__lugar { font-size: 17px; color: var(--ev-text-2); }
 /* Portada "hoja": el texto en una hoja con pespunte montada sobre la orilla de la foto. */
 .portada--hoja .portada__texto {
@@ -484,6 +485,13 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .programa__titulo { padding-left: 10px; font-family: var(--ev-font-title); font-size: 22px; line-height: 1.25; color: var(--ev-text); }
 .programa__momento--destacado .programa__punto { width: 15px; height: 15px; background: var(--ev-filete-color, var(--ev-accent)); }
 .programa__momento--destacado .programa__titulo { font-style: italic; }
+
+/* Menciones especiales (ver menciones.js): papás, padrinos… */
+.menciones { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 44px 24px; text-align: center; }
+.menciones__intro { font-family: var(--ev-font-title); font-style: italic; font-size: 21px; line-height: 1.45; max-width: 30ch; color: var(--ev-text); }
+.menciones__grupo { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.menciones__grupo .ev-etiqueta { margin-bottom: 4px; }
+.menciones__nombre { font-family: var(--ev-font-title); font-size: 24px; line-height: 1.25; color: var(--ev-text); }
 
 /* Avisos (ver avisos.js): notas de los anfitriones, separadas por un filete. */
 .avisos { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 48px 28px; text-align: center; background: var(--ev-surface); }
