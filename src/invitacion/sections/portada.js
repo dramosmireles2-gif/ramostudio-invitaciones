@@ -48,5 +48,6 @@ export function montar(contenedor, { evento }) {
       <p class="portada__fecha">${fechaInvitacion(evento.fecha, evento.zonaHoraria)}</p>
       <span class="ev-filete" aria-hidden="true"></span>
       <p class="portada__lugar">${horaTexto(evento.hora)}${evento.ciudad ? ` · ${evento.ciudad}` : ''}</p>
+      ${evento.textos?.portadaBoton ? crudo(html`<a class="btn btn--secondary portada__boton" href="#confirmar">${evento.textos.portadaBoton}</a>`) : ''}
     </div>`;
 }

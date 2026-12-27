@@ -20,7 +20,8 @@
         "regalosTitulo": "Mesa de regalos y lluvia de sobres",
         "regalosOrden": "tiendas-primero",
         "regalosTransferencia": "Si prefieres realizar una transferencia, te compartimos los datos bancarios.",
-        "regalosCierre": "¡Muchas gracias por tu cariño y por formar parte de este día tan especial!"
+        "regalosCierre": "¡Muchas gracias por tu cariño y por formar parte de este día tan especial!",
+        "portadaBoton": "Confirmar asistencia"
       },
       "og": {
         "titulo": "XV años de Alicia",
@@ -49,28 +50,34 @@
       "itinerario": [
         {
           "hora": "17:00",
-          "titulo": "Misa"
+          "titulo": "Misa",
+          "icono": "iglesia"
         },
         {
           "hora": "20:00",
-          "titulo": "Recepción"
+          "titulo": "Recepción",
+          "icono": "copas"
         },
         {
           "hora": "20:30",
           "titulo": "Entrada y presentación de Alicia",
-          "destacado": true
+          "destacado": true,
+          "icono": "corona"
         },
         {
           "hora": "21:00",
-          "titulo": "Vals y bailes sorpresa"
+          "titulo": "Vals y bailes sorpresa",
+          "icono": "vals"
         },
         {
           "hora": "22:15",
-          "titulo": "Cena"
+          "titulo": "Cena",
+          "icono": "cena"
         },
         {
           "hora": "23:00",
-          "titulo": "Fiesta"
+          "titulo": "Fiesta",
+          "icono": "fiesta"
         }
       ],
       "avisos": [
@@ -134,7 +141,11 @@
           "sello-chico": "#C3C9D3",
           "filete-color": "#8E97A6"
         },
-        "portada": "hoja"
+        "portada": "hoja",
+        "fondo": "destellos",
+        "sede": "compacta",
+        "programa": "zigzag",
+        "apertura": "puertas"
       },
       "secciones": [
         "portada",
@@ -142,10 +153,10 @@
         "menciones",
         "evento",
         "programa",
+        "foto",
         "calendario",
         "avisos",
         "vestimenta",
-        "foto",
         "rsvp",
         "regalos",
         "galeria",
@@ -289,7 +300,7 @@
       "eventoId": "evt_xv_alicia",
       "tipo": "mesa",
       "titulo": "Amazon",
-      "detalle": "Mesa de regalos de Alicia",
+      "detalle": "",
       "url": "https://www.amazon.com.mx/registries/gl/guest-view/BOVXZO4RUBJL"
     },
     {
