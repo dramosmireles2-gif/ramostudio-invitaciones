@@ -195,7 +195,7 @@
       ],
       "fotos": {
         "portada": {
-          "nombre": "vestido-azul",
+          "nombre": "espalda",
           "anchos": [
             640,
             1280,
@@ -207,7 +207,7 @@
           "alt": "Alicia con su vestido azul de XV años y su corona, sentada sobre el vuelo del vestido"
         },
         "intermedia": {
-          "nombre": "espalda",
+          "nombre": "vestido-azul",
           "anchos": [
             640,
             1280,
@@ -216,7 +216,7 @@
           "ancho": 1717,
           "alto": 2576,
           "foco": "50% 30%",
-          "alt": "Alicia de espaldas con su vestido, en blanco y negro"
+          "alt": "Alicia de espaldas con los brazos abiertos y su vestido de XV años, en blanco y negro"
         },
         "galeria": [
           {
