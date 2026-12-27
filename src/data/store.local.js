@@ -6,6 +6,7 @@ import { DEMO_EVENT_SLUG, DEMO_LOGIN_CODE } from '../config.js';
 import { generarCodigo, normalizarCodigo } from './codigos.js';
 import { personasDe } from './reglas.js';
 import * as remoto from './supabase.js';
+import { rsvpCerrado } from '../lib/fechas.js';
 
 const STORAGE_KEY = 'ramostudio:demo:v7'; // Subir la versión cuando cambie la forma del seed.
 // Versiones anteriores: v3–v5 traen la mesa por familia (familia.mesaId) y a
@@ -613,6 +614,10 @@ export async function confirmarAsistencia(eventoId, codigo, { asiste, pasesConfi
   const c = normalizarCodigo(codigo);
   const f = estado().familias.find((x) => x.eventoId === eventoId && x.codigo === c);
   if (!f) throw new DataError('codigo_invalido', 'Este enlace no corresponde a ninguna invitación.');
+  // Pasada la fecha límite (evento.rsvp.cerrarEnLimite), la respuesta ya no cambia.
+  if (rsvpCerrado(conFechas(eventoPorId(eventoId)))) {
+    throw new DataError('rsvp_cerrado', 'La fecha para confirmar ya pasó.');
+  }
 
   const pases = asiste ? Number(pasesConfirmados) : 0;
   if (asiste && (!Number.isInteger(pases) || pases < 1 || pases > f.pasesAsignados)) {

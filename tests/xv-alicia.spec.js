@@ -64,4 +64,44 @@ test('con enlace: lugares asignados, aviso y nombre completo de cada persona', a
   const guardado = await page.evaluate(() => JSON.stringify(localStorage));
   expect(guardado).toContain('Ana Prueba López');
   expect(guardado).toContain('Luis Prueba López');
+
+  // Al volver: cuántos de sus lugares y quiénes, con "Editar respuesta".
+  await page.reload();
+  await abrirSobre(page);
+  await expect(rsvp.locator('.rsvp__resumen-titulo')).toHaveText('Ya confirmaron 2 de sus 3 lugares.');
+  await expect(rsvp.locator('.rsvp__resumen-nombres li')).toHaveText(['Ana Prueba López', 'Luis Prueba López']);
+  await rsvp.getByRole('button', { name: 'Editar respuesta' }).click();
+  await expect(rsvp.getByLabel('Nombre completo · persona 2')).toHaveValue('Luis Prueba López');
+});
+
+test('pasado el 23 de enero ya no se confirma ni se edita', async ({ page }) => {
+  const codigo = codigoPrueba();
+  await page.goto(enlace(codigo, 'Familia Prueba', 2));
+  await abrirSobre(page);
+  const rsvp = page.locator('#confirmar');
+  await rsvp.getByLabel('Nombre completo · persona 1').fill('Ana Prueba López');
+  await rsvp.getByLabel('Nombre completo · persona 2').fill('Luis Prueba López');
+  await rsvp.getByRole('button', { name: 'Confirmar asistencia' }).click();
+  await expect(rsvp.locator('.rsvp__gracias')).toBeVisible();
+
+  // El 23 todavía se puede editar (el día límite cuenta completo, hora de la CDMX).
+  await page.clock.setFixedTime(new Date('2027-01-24T05:30:00Z'));
+  await page.reload();
+  await abrirSobre(page);
+  await expect(rsvp.getByRole('button', { name: 'Editar respuesta' })).toBeVisible();
+
+  // El 24 ya no: ven su respuesta y a quién escribirle.
+  await page.clock.setFixedTime(new Date('2027-01-24T06:30:00Z'));
+  await page.reload();
+  await abrirSobre(page);
+  await expect(rsvp.locator('.rsvp__resumen-titulo')).toHaveText('Ya confirmaron sus 2 lugares.');
+  await expect(rsvp.locator('.rsvp__resumen-nombres li')).toHaveCount(2);
+  await expect(rsvp.getByRole('button', { name: 'Editar respuesta' })).toHaveCount(0);
+  await expect(rsvp.locator('.rsvp__cerrado')).toContainText('terminó el 23 de enero');
+
+  // Una familia que nunca respondió tampoco puede confirmar.
+  await page.goto(enlace(codigoPrueba(), 'Familia Tarde', 2));
+  await abrirSobre(page);
+  await expect(rsvp.locator('form')).toHaveCount(0);
+  await expect(rsvp.locator('.rsvp__cerrado')).toContainText('El plazo para confirmar terminó el 23 de enero');
 });
