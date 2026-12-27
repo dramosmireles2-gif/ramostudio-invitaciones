@@ -29,7 +29,9 @@ body.con-sobre { overflow: hidden; }
 
 /* Destellos plateados (ver fondo.js): encima del sobre (z-index 12) y de la
    invitación, sin recibir toques. */
-.fondo-destellos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 13; pointer-events: none; }
+.fondo-destellos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 13; pointer-events: none; transition: opacity 1.2s ease; }
+/* Con la invitación abierta el polvo baja a la mitad, para no estorbar la lectura. */
+.invitacion--abierta .fondo-destellos { opacity: .45; }
 
 /* Barra de avance arriba (ver progreso.js): una línea del acento, sin brillo. */
 .progreso {
@@ -548,13 +550,25 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .menciones__grupo .ev-etiqueta { margin-bottom: 4px; }
 .menciones__nombre { font-family: var(--ev-font-title); font-size: 24px; line-height: 1.25; color: var(--ev-text); }
 
-/* Avisos (ver avisos.js): notas de los anfitriones, alineadas a la izquierda
-   (el texto largo se lee mejor así) con un hilo del acento al costado. */
-.avisos { display: flex; flex-direction: column; align-items: stretch; gap: 28px; padding: 44px 24px; background: var(--ev-surface); }
-.avisos > .ev-filete { display: none; }
-.aviso { display: flex; flex-direction: column; gap: 10px; padding-left: 18px; border-left: 2px solid var(--ev-filete-color, var(--ev-accent)); text-align: left; }
-.aviso__titulo { font-family: var(--ev-font-title); font-weight: 500; font-size: 26px; line-height: 1.15; color: var(--ev-text); }
+/* Avisos (ver avisos.js): tarjetas de papelería, una por aviso, con su icono
+   en un círculo del color de la banda y el texto alineado a la izquierda. */
+.avisos { display: flex; flex-direction: column; gap: 18px; padding: 44px 20px; background: var(--ev-surface); }
+.aviso {
+  display: flex; flex-direction: column; gap: 12px; padding: 26px 22px 24px; text-align: left;
+  background: var(--ev-bg); border: 1px solid var(--ev-surface-2, var(--ev-line)); border-radius: 18px;
+}
+.aviso__cabeza { display: flex; align-items: center; gap: 14px; margin-bottom: 2px; }
+.aviso__icono {
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--ev-action, var(--ev-text)); color: var(--ev-on-band-2, var(--ev-on-band));
+}
+.aviso__icono svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.aviso__titulo { font-family: var(--ev-font-title); font-weight: 500; font-size: 24px; line-height: 1.15; color: var(--ev-text); text-wrap: balance; }
 .aviso__texto { font-size: 16.5px; line-height: 1.6; color: var(--ev-text); }
+.aviso__cierre {
+  margin-top: 4px; padding-top: 14px; border-top: 1.5px dashed var(--ev-hilo, var(--ev-line));
+  font-family: var(--ev-font-title); font-style: italic; font-size: 19px; line-height: 1.4; color: var(--ev-text); text-align: center;
+}
 
 /* Foto intermedia --------------------------------------------------------- */
 .foto-intermedia__img img { width: 100%; height: auto; }

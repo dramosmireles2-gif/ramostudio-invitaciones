@@ -83,11 +83,14 @@
       "avisos": [
         {
           "titulo": "Puntualidad",
+          "icono": "reloj",
           "texto": "Nos encantará que nos acompañen desde el inicio de esta celebración. Les agradecemos llegar puntualmente para que puedan disfrutar de cada momento y no perderse la entrada y presentación de Alicia."
         },
         {
           "titulo": "Niños menores de 6 años",
-          "texto": "Los niños menores de 6 años son bienvenidos; sin embargo, deberán permanecer en todo momento bajo la supervisión directa de sus padres o adultos responsables, quienes estarán a cargo de su cuidado y comportamiento durante el evento.\n\nSi no pueden garantizar esta supervisión durante toda la celebración, les pedimos amablemente considerar no asistir con menores de esta edad.\n\nAgradecemos mucho su comprensión y cooperación."
+          "icono": "ninos",
+          "texto": "Los niños menores de 6 años son bienvenidos; sin embargo, deberán permanecer en todo momento bajo la supervisión directa de sus padres o adultos responsables, quienes estarán a cargo de su cuidado y comportamiento durante el evento.\n\nSi no pueden garantizar esta supervisión durante toda la celebración, les pedimos amablemente considerar no asistir con menores de esta edad.",
+          "cierre": "Agradecemos mucho su comprensión y cooperación."
         }
       ],
       "vestimenta": {
