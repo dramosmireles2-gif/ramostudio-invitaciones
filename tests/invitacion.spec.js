@@ -199,11 +199,14 @@ test('confirmar con el enlace personal', async ({ page }) => {
   await expect(rsvp.locator('.rsvp__gracias')).toHaveText('¡Gracias! Iris y Alex ya saben que van 3 personas.');
   await expect(rsvp.getByRole('button', { name: 'Confirmar asistencia' })).toBeHidden();
 
-  // Al volver a abrir el enlace, se ve lo que ya respondieron y se puede cambiar.
+  // Al volver a abrir el enlace, ven su resumen y lo pueden editar.
   await page.reload();
   await abrirSobre(page);
-  await expect(page.locator('.rsvp__previa')).toContainText('Ya nos confirmaron 3 personas.');
+  await expect(page.locator('.rsvp__resumen-titulo')).toHaveText('Ya confirmaron 3 de sus 4 lugares.');
+  await expect(rsvp.getByRole('button', { name: 'Confirmar asistencia' })).toBeHidden();
+  await rsvp.getByRole('button', { name: 'Editar respuesta' }).click();
   await expect(page.locator('.rsvp__numero')).toHaveText('3');
+  await expect(rsvp.getByRole('button', { name: 'Confirmar asistencia' })).toBeVisible();
 });
 
 test('confirmar sin enlace personal y avisar que no asisten', async ({ page }) => {

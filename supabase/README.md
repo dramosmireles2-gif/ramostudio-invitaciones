@@ -53,3 +53,14 @@ where email = '<slug>@paneles.ramostudio.mx';
 ```
 
 Sin fila en `eventos`, la invitación funciona pero no guarda.
+
+## Cerrar confirmaciones en la fecha límite
+
+Si el evento usa `rsvp.cerrarEnLimite`, poner también el cierre en el servidor
+(el fin del día límite en la zona del evento; vacío = nunca se cierra):
+
+```sql
+update public.eventos set rsvp_cierre = '2027-01-24T06:00:00Z' where slug = '<slug>';
+```
+
+Si la pareja cambia la fecha límite en el panel, actualizar esta columna.

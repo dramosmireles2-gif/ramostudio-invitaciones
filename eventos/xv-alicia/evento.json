@@ -171,6 +171,7 @@
         "modo": "panel",
         "soloConEnlace": true,
         "pedirNombres": true,
+        "cerrarEnLimite": true,
         "avisoPases": "Los lugares son personales: no se admitirán personas adicionales a los lugares asignados.",
         "respaldo": "whatsapp",
         "telefono": null

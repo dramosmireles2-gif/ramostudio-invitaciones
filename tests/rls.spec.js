@@ -128,3 +128,16 @@ test('los códigos de familia son aleatorios, de 6 a 8 caracteres y sin ambiguos
   // Los tres largos salen (no es un patrón fijo).
   expect(new Set([...codigos].map((c) => c.length))).toEqual(new Set([6, 7, 8]));
 });
+
+test('pasado el cierre de su boda, una familia ya no confirma ni cambia su respuesta', async () => {
+  const db = await nuevaBase();
+  await guardar(db, 'boda-a', 'ABCDEF', confirmar(A1, 2));
+  await db.exec("update public.eventos set rsvp_cierre = now() - interval '1 minute' where id = 'evt_a'");
+  await comoInvitado(db);
+  await expect(guardar(db, 'boda-a', 'ABCDEF', confirmar(A1, 1))).rejects.toThrow(/rsvp_cerrado/);
+  await expect(guardar(db, 'boda-a', 'GHJKMN', confirmar(A2, 4))).rejects.toThrow(/rsvp_cerrado/);
+  // Abrir la invitación (misma respuesta) sí se registra.
+  await guardar(db, 'boda-a', 'ABCDEF', { ...confirmar(A1, 2), abrioFecha: '2027-01-25T00:00:00Z' });
+  // Las bodas sin cierre siguen igual.
+  await guardar(db, 'boda-b', 'PQRSTU', confirmar(B1, 3));
+});

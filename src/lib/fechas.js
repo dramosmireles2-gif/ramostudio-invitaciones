@@ -92,3 +92,12 @@ export function formatearMientrasEscribe(texto) {
   const n = String(texto).replace(/\D/g, '').slice(0, 8);
   return [n.slice(0, 2), n.slice(2, 4), n.slice(4)].filter(Boolean).join('/');
 }
+
+// ¿Ya pasó la fecha límite para confirmar? Solo si el evento lo pide
+// (evento.rsvp.cerrarEnLimite). El día límite cuenta completo, en la zona del
+// evento: con límite el 23 de enero, se cierra al empezar el 24.
+export function rsvpCerrado(evento, ahora = new Date()) {
+  if (!evento?.rsvp?.cerrarEnLimite || !evento.fechaLimiteRsvp) return false;
+  const dia = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: evento.zonaHoraria || 'America/Mexico_City' }).format(d);
+  return dia(ahora) > dia(new Date(evento.fechaLimiteRsvp));
+}
