@@ -1,5 +1,5 @@
 {
-  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: dirección de la parroquia, fotos, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta). Sin invitados en el repo: los captura la familia desde el panel.",
+  "_nota": "EVENTO REAL. XV años de Alicia (29 ene 2027). Textos de la clienta tal cual (vía David, 24/12/2026). POR CONFIRMAR: dirección de la parroquia, banco y titular de la cuenta (el número de 16 dígitos parece de tarjeta). Sin invitados en el repo: los captura la familia desde el panel.",
   "eventos": [
     {
       "id": "evt_xv_alicia",
@@ -145,8 +145,10 @@
         "calendario",
         "avisos",
         "vestimenta",
+        "foto",
         "rsvp",
         "regalos",
+        "galeria",
         "cancion",
         "pie"
       ],
@@ -175,7 +177,107 @@
             "Samuel Sánchez Ortega"
           ]
         }
-      ]
+      ],
+      "fotos": {
+        "portada": {
+          "nombre": "vestido-azul",
+          "anchos": [
+            640,
+            1280,
+            1717
+          ],
+          "ancho": 1717,
+          "alto": 2576,
+          "foco": "50% 30%",
+          "alt": "Alicia con su vestido azul de XV años y su corona, sentada sobre el vuelo del vestido"
+        },
+        "intermedia": {
+          "nombre": "espalda",
+          "anchos": [
+            640,
+            1280,
+            1717
+          ],
+          "ancho": 1717,
+          "alto": 2576,
+          "foco": "50% 30%",
+          "alt": "Alicia de espaldas con su vestido, en blanco y negro"
+        },
+        "galeria": [
+          {
+            "nombre": "de-pie",
+            "anchos": [
+              640,
+              1280,
+              1717
+            ],
+            "ancho": 1717,
+            "alto": 2576,
+            "foco": "50% 30%",
+            "alt": "Alicia de pie con su vestido azul entallado y su corona"
+          },
+          {
+            "nombre": "pasto",
+            "anchos": [
+              640,
+              1280,
+              1717
+            ],
+            "ancho": 1717,
+            "alto": 2576,
+            "foco": "50% 30%",
+            "alt": "Alicia sentada en el pasto con su vestido azul, mirando hacia arriba"
+          },
+          {
+            "nombre": "manos",
+            "anchos": [
+              640,
+              1280,
+              1717
+            ],
+            "ancho": 1717,
+            "alto": 2576,
+            "foco": "50% 30%",
+            "alt": "Alicia con las manos en la cara y fondo naranja"
+          },
+          {
+            "nombre": "fondo-naranja",
+            "anchos": [
+              640,
+              1280,
+              1290
+            ],
+            "ancho": 1290,
+            "alto": 1728,
+            "foco": "50% 30%",
+            "alt": "Alicia sentada con su vestido azul frente a un fondo naranja"
+          },
+          {
+            "nombre": "nina-1",
+            "anchos": [
+              640,
+              1280,
+              1512
+            ],
+            "ancho": 1512,
+            "alto": 2016,
+            "foco": "50% 30%",
+            "alt": "Alicia de niña, sentada, en blanco y negro"
+          },
+          {
+            "nombre": "nina-2",
+            "anchos": [
+              640,
+              1280,
+              1512
+            ],
+            "ancho": 1512,
+            "alto": 2016,
+            "foco": "50% 30%",
+            "alt": "Alicia de niña con su corona, en blanco y negro"
+          }
+        ]
+      }
     }
   ],
   "familias": [],

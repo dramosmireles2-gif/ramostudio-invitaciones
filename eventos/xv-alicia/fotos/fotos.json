@@ -1,0 +1,138 @@
+{
+  "de-pie": {
+    "original": "de-pie.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1717,
+        "height": 2576
+      }
+    ]
+  },
+  "espalda": {
+    "original": "espalda.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1717,
+        "height": 2576
+      }
+    ]
+  },
+  "fondo-naranja": {
+    "original": "fondo-naranja.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 857
+      },
+      {
+        "width": 1280,
+        "height": 1715
+      },
+      {
+        "width": 1290,
+        "height": 1728
+      }
+    ]
+  },
+  "manos": {
+    "original": "manos.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1717,
+        "height": 2576
+      }
+    ]
+  },
+  "nina-1": {
+    "original": "nina-1.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 853
+      },
+      {
+        "width": 1280,
+        "height": 1707
+      },
+      {
+        "width": 1512,
+        "height": 2016
+      }
+    ]
+  },
+  "nina-2": {
+    "original": "nina-2.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 853
+      },
+      {
+        "width": 1280,
+        "height": 1707
+      },
+      {
+        "width": 1512,
+        "height": 2016
+      }
+    ]
+  },
+  "pasto": {
+    "original": "pasto.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1717,
+        "height": 2576
+      }
+    ]
+  },
+  "vestido-azul": {
+    "original": "vestido-azul.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 960
+      },
+      {
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "width": 1717,
+        "height": 2576
+      }
+    ]
+  }
+}
