@@ -11,7 +11,7 @@ function datos(evento) {
   const fin = new Date(inicio.getTime() + DURACION_HORAS * 3600000);
   const primera = evento.sedes?.[0];
   return {
-    titulo: `Boda de ${evento.titulo}`,
+    titulo: `${textos(evento).calendario} ${evento.titulo}`,
     inicio: utc(inicio),
     fin: utc(fin),
     lugar: primera ? `${primera.nombre}, ${primera.direccion}` : evento.ciudad,
