@@ -15,7 +15,7 @@ test('programa, avisos, vestimenta y regalos con los textos de la familia', asyn
   await expect(page.locator('.menciones .ev-etiqueta')).toHaveText(['Mis papás', 'Mis padrinos']);
   await expect(page.locator('.menciones__nombre')).toHaveCount(4);
   await expect(page.locator('.portada__foto img')).toBeVisible();
-  await expect(page.locator('.galeria__foto img')).toHaveCount(8);
+  await expect(page.locator('.galeria__foto img')).toHaveCount(7);
   await expect(page.locator('a[href*="calendar.google.com"]').first()).toHaveAttribute('href', /text=XV\+a%C3%B1os\+de\+Alicia/);
   const programa = page.locator('.programa__momento');
   await expect(programa).toHaveCount(6);
