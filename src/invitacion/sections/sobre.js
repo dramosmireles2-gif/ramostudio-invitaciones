@@ -43,7 +43,57 @@ const PESPUNTE_FRENTE = `<svg class="sobre__pespunte" viewBox="0 0 100 100" pres
   <path d="M4 10V95H96V10" vector-effect="non-scaling-stroke" />
 </svg>`;
 
+// Apertura en dos puertas (tema.apertura "puertas"): la pantalla es una
+// invitación de dos hojas cerrada al centro con el sello. Un toque al sello y
+// las dos hojas se abren hacia los lados (con un poco de giro, como una
+// carpeta de papel) y aparece la invitación, que ya está debajo. Unos 1.6 s.
+const DURACION_PUERTAS_MS = 1600;
+
+function montarPuertas(raiz, { evento, familia, alAbrir }) {
+  const t = textos(evento);
+  const cara = html`<div class="puerta__cara">
+    <div class="puerta__marco" aria-hidden="true"></div>
+    <div class="puerta__arriba">
+      <p class="sobre__etiqueta">${familia ? 'Para' : 'Una invitación para'}</p>
+      <p class="sobre__familia">${familia?.nombre ?? 'ustedes'}</p>
+    </div>
+    <div class="puerta__abajo">
+      <p class="sobre__etiqueta">${t.etiqueta}</p>
+      <p class="sobre__nombres">${evento.titulo}</p>
+      <p class="sobre__fecha">${fechaNumerica(evento.fecha, { zona: evento.zonaHoraria }).replaceAll('/', ' · ')}</p>
+      <p class="sobre__ayuda"><span class="sobre__punto"></span>Toquen el sello para abrir<span class="sobre__punto"></span></p>
+    </div>
+  </div>`;
+  const nodo = document.createElement('div');
+  nodo.className = 'sobre sobre--puertas';
+  nodo.setAttribute('role', 'dialog');
+  nodo.setAttribute('aria-label', `Invitación de ${evento.titulo}`);
+  nodo.innerHTML = html`
+    <div class="puerta puerta--izq" aria-hidden="true">${crudo(cara)}</div>
+    <div class="puerta puerta--der">${crudo(cara)}</div>
+    <button type="button" class="sobre__sello" aria-label="Abrir la invitación">
+      <span class="sobre__monograma">${evento.tema?.monograma ?? ''}</span>
+    </button>`;
+  raiz.append(nodo);
+  document.body.classList.add('con-sobre');
+
+  nodo.querySelector('.sobre__sello').addEventListener('click', async () => {
+    await alAbrir();
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!quieto) lluvia();
+    nodo.classList.add('sobre--abriendo');
+    document.body.classList.add('invitacion--abierta');
+    setTimeout(() => {
+      nodo.remove();
+      document.body.classList.remove('con-sobre');
+      window.scrollTo(0, 0);
+      document.querySelector('#app h1')?.focus({ preventScroll: true });
+    }, quieto ? 0 : DURACION_PUERTAS_MS);
+  }, { once: true });
+}
+
 export function montar(raiz, { evento, familia, alAbrir }) {
+  if (evento.tema?.apertura === 'puertas') return montarPuertas(raiz, { evento, familia, alAbrir });
   // Con el nombre en la letra de su invitación (adornos.nombre), va la imagen.
   const nombres = nombreEnSuLetra(evento) ? crudo(nombreEnSuLetra(evento)) : evento.titulo;
   const nodo = document.createElement('div');

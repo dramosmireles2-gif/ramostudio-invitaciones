@@ -60,9 +60,12 @@ export function montar(contenedor, { evento, familia, data }) {
   const previa = respuestaPrevia(familia);
   const pedirNombres = !!(familia && evento.rsvp?.pedirNombres);
   const nombresPrevios = familia?.rsvp?.asistentes ?? [];
-  const campoNombre = (i) => html`<div class="field rsvp__asistente">
-    <label class="field__label" for="rsvp-asistente-${i}">${`Nombre completo · persona ${i + 1}`}</label>
-    <input class="field__control" id="rsvp-asistente-${i}" name="asistente" autocomplete="off" autocapitalize="words" value="${nombresPrevios[i] ?? ''}">
+  // Un campo por persona, sin etiqueta repetida: el título del grupo ya dice
+  // qué escribir y cada campo lleva su número.
+  const campoNombre = (i) => html`<div class="rsvp__asistente">
+    <span class="rsvp__asistente-num" aria-hidden="true">${i + 1}</span>
+    <input class="field__control" id="rsvp-asistente-${i}" name="asistente" autocomplete="off" autocapitalize="words"
+      aria-label="${`Nombre completo · persona ${i + 1}`}" placeholder="Nombre y apellidos" value="${nombresPrevios[i] ?? ''}">
   </div>`;
 
   if (!familia && !porWhatsApp && evento.rsvp?.soloConEnlace) {

@@ -27,6 +27,10 @@ body.con-sobre { overflow: hidden; }
 /* Motas de luz (ver fondo.js). */
 .fondo-motas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 11; pointer-events: none; }
 
+/* Destellos plateados (ver fondo.js): encima del sobre (z-index 12) y de la
+   invitación, sin recibir toques. */
+.fondo-destellos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 13; pointer-events: none; }
+
 /* Barra de avance arriba (ver progreso.js): una línea del acento, sin brillo. */
 .progreso {
   position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 20; pointer-events: none;
@@ -210,6 +214,33 @@ body.con-sobre { overflow: hidden; }
 .sobre--abriendo .sobre__fondo { transition: opacity 500ms ease 1550ms, transform 500ms ease 1550ms; opacity: 0; transform: translateY(24px); }
 .sobre--abriendo { transition: opacity 600ms ease-in-out 1800ms; opacity: 0; }
 
+/* Apertura en dos puertas (tema.apertura "puertas", ver sobre.js). Las dos
+   hojas son la misma cara recortada a la mitad, así el diseño se ve completo
+   con la invitación cerrada; debajo ya está la invitación. */
+.sobre--puertas { background: transparent; padding: 0; perspective: 1400px; }
+.puerta {
+  position: absolute; inset: 0; background: var(--ev-envelope); color: var(--ev-on-envelope, var(--ev-on-band));
+  transition: transform 1100ms cubic-bezier(.65, 0, .3, 1) 250ms, opacity 300ms ease 1100ms;
+}
+.puerta--izq { clip-path: inset(0 50% 0 0); transform-origin: 0 50%; }
+.puerta--der { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
+/* La unión de las dos hojas: un hilo del color del sello. */
+.puerta::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--ev-hilo-sobre, var(--ev-liner-2)); opacity: .6; }
+.puerta__cara {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 28px calc(48px + env(safe-area-inset-bottom, 0px)); text-align: center;
+}
+.puerta__marco { position: absolute; inset: 14px; border: 1.5px dashed var(--ev-hilo-sobre, var(--ev-liner-2)); border-radius: 4px; opacity: .7; pointer-events: none; }
+.puerta__abajo { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.puerta__abajo .sobre__nombres { font-size: 56px; margin-top: 2px; }
+.puerta__abajo .sobre__fecha { margin-top: 2px; }
+.sobre--puertas .sobre__ayuda { margin-top: 26px; color: var(--ev-on-envelope-2, var(--ev-on-band-2, var(--ev-on-band))); }
+.sobre--puertas .sobre__sello { position: absolute; left: 50%; top: 46%; z-index: 2; width: 96px; height: 96px; }
+.sobre--puertas.sobre--abriendo .puerta--izq { transform: translateX(-51%); opacity: 0; }
+.sobre--puertas.sobre--abriendo .puerta--der { transform: translateX(51%); opacity: 0; }
+.sobre--puertas.sobre--abriendo .sobre__sello { transition: transform 350ms var(--ease-paper), opacity 350ms; transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+.sobre--puertas.sobre--abriendo { opacity: 1; transition: none; }
+
 /* Lluvia al abrir: rombos del acento, puntos y puntadas del hilo. */
 .lluvia {
   position: fixed; top: -12px; z-index: 13; pointer-events: none; opacity: 0;
@@ -249,6 +280,7 @@ body.con-sobre { overflow: hidden; }
 }
 .portada__fecha { font-family: var(--ev-font-title); font-size: 22px; line-height: 1.3; color: var(--ev-text); }
 .portada__nombre-completo { margin-top: -6px; font-size: 13px; font-weight: var(--fw-semibold); letter-spacing: .18em; text-transform: uppercase; color: var(--ev-etiqueta-color, var(--ev-text-2)); }
+.portada__boton { margin-top: 6px; min-width: 220px; }
 .portada__lugar { font-size: 17px; color: var(--ev-text-2); }
 /* Portada "hoja": el texto en una hoja con pespunte montada sobre la orilla de la foto. */
 .portada--hoja .portada__texto {
@@ -421,6 +453,12 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
   display: block; width: 100%; height: 240px; border: 0; border-radius: 2px;
   filter: grayscale(1) contrast(1.05);
 }
+.sedes--compacta { gap: 28px; }
+.sedes--compacta .sede + .sede { padding-top: 28px; }
+.sedes--compacta .sede__hora { font-size: 28px; }
+.sedes--compacta .sede__botones { flex-direction: row; justify-content: center; gap: 10px; }
+.sedes--compacta .sede__botones > * { flex: 1 1 0; }
+.sedes--compacta .sede__botones .ev-enlace { min-height: 52px; border: 1px solid var(--ev-line); border-radius: 4px; text-decoration: none; font-weight: var(--fw-semibold); font-size: 15px; }
 .sede__botones { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; }
 
 /* Guarden la fecha: hoja de calendario --------------------------------------- */
@@ -469,6 +507,9 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 /* Larga, con el texto de los anfitriones (p. ej. el color reservado). */
 .vestimenta__nota { max-width: 32ch; margin-top: 6px; font-size: 17px; line-height: 1.55; color: var(--ev-on-band-2, var(--ev-on-band)); }
 
+/* Después de una foto a lo ancho, la sección que sigue respira. */
+[data-seccion="foto"] + [data-seccion="calendario"] { padding-top: 44px; }
+
 /* Programa (ver programa.js): hora · punto · momento, con un hilo vertical. */
 .programa { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 24px; text-align: center; }
 .programa__lista { list-style: none; margin: 18px 0 0; padding: 0; width: 100%; max-width: 360px; position: relative; }
@@ -486,6 +527,22 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .programa__momento--destacado .programa__punto { width: 15px; height: 15px; background: var(--ev-filete-color, var(--ev-accent)); }
 .programa__momento--destacado .programa__titulo { font-style: italic; }
 
+/* Programa en zigzag (tema.programa "zigzag"): hilo al centro y cada momento
+   de un lado y otro, con su icono a una línea del color del acento. */
+.programa--zigzag .programa__lista { max-width: 380px; }
+.programa--zigzag .programa__lista::before { left: 50%; top: 6px; bottom: 6px; transform: translateX(-50%); }
+.programa--zigzag .programa__momento { position: relative; display: flex; grid-template-columns: none; min-height: 0; padding: 0 0 22px; }
+.programa--zigzag .programa__momento:nth-child(odd) { justify-content: flex-start; }
+.programa--zigzag .programa__momento:nth-child(even) { justify-content: flex-end; }
+.programa--zigzag .programa__punto { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); }
+.programa--zigzag .programa__tarjeta { width: calc(50% - 22px); display: flex; flex-direction: column; gap: 3px; }
+.programa--zigzag .programa__momento:nth-child(odd) .programa__tarjeta { align-items: flex-end; text-align: right; }
+.programa--zigzag .programa__momento:nth-child(even) .programa__tarjeta { align-items: flex-start; text-align: left; }
+.programa__icono { width: 36px; height: 36px; margin-bottom: 4px; fill: none; stroke: var(--ev-text); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.programa--zigzag .programa__momento--destacado .programa__icono { stroke: var(--ev-text); stroke-width: 1.6; }
+.programa--zigzag .programa__hora { justify-self: auto; padding: 0; font-size: 14px; }
+.programa--zigzag .programa__titulo { padding: 0; font-size: 20px; line-height: 1.2; }
+
 /* Menciones especiales (ver menciones.js): papás, padrinos… */
 .menciones { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 44px 24px; text-align: center; }
 .menciones__intro { font-family: var(--ev-font-title); font-style: italic; font-size: 21px; line-height: 1.45; max-width: 30ch; color: var(--ev-text); }
@@ -493,11 +550,13 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .menciones__grupo .ev-etiqueta { margin-bottom: 4px; }
 .menciones__nombre { font-family: var(--ev-font-title); font-size: 24px; line-height: 1.25; color: var(--ev-text); }
 
-/* Avisos (ver avisos.js): notas de los anfitriones, separadas por un filete. */
-.avisos { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 48px 28px; text-align: center; background: var(--ev-surface); }
-.aviso { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 34ch; }
-.aviso__titulo { font-family: var(--ev-font-title); font-weight: 500; font-size: 32px; line-height: 1.12; color: var(--ev-text); }
-.aviso__texto { font-size: 17px; line-height: 1.6; color: var(--ev-text); }
+/* Avisos (ver avisos.js): notas de los anfitriones, alineadas a la izquierda
+   (el texto largo se lee mejor así) con un hilo del acento al costado. */
+.avisos { display: flex; flex-direction: column; align-items: stretch; gap: 28px; padding: 44px 24px; background: var(--ev-surface); }
+.avisos > .ev-filete { display: none; }
+.aviso { display: flex; flex-direction: column; gap: 10px; padding-left: 18px; border-left: 2px solid var(--ev-filete-color, var(--ev-accent)); text-align: left; }
+.aviso__titulo { font-family: var(--ev-font-title); font-weight: 500; font-size: 26px; line-height: 1.15; color: var(--ev-text); }
+.aviso__texto { font-size: 16.5px; line-height: 1.6; color: var(--ev-text); }
 
 /* Foto intermedia --------------------------------------------------------- */
 .foto-intermedia__img img { width: 100%; height: auto; }
@@ -511,10 +570,12 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 .rsvp__form [hidden] { display: none; }
 .rsvp__familia { font-family: var(--ev-font-title); font-size: 30px; line-height: 1.2; color: var(--ev-text); }
 .rsvp__pases { font-size: 17px; color: var(--ev-text-2); }
-.rsvp__aviso-pases { font-size: 16px; line-height: 1.5; color: var(--ev-text); max-width: 32ch; margin: 0 auto; }
+.rsvp__aviso-pases { font-size: 15px; line-height: 1.5; color: var(--ev-text-2); max-width: 32ch; margin: -6px auto 0; }
 .rsvp__asistentes { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .rsvp__asistentes legend { margin-bottom: 4px; }
-.rsvp__asistentes [data-asistentes] { display: flex; flex-direction: column; gap: 12px; }
+.rsvp__asistentes [data-asistentes] { display: flex; flex-direction: column; gap: 10px; }
+.rsvp__asistente { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 8px; }
+.rsvp__asistente-num { font-family: var(--ev-font-title); font-size: 22px; color: var(--ev-text-2); text-align: center; }
 .rsvp__previa { font-size: 16px; color: var(--ev-text); padding: 12px 16px; border: 1.5px dashed var(--ev-hilo, var(--ev-line)); border-radius: 4px; }
 .rsvp__gracias:focus { outline: none; }
 .rsvp .field { text-align: left; }
@@ -622,6 +683,7 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
 
 @media (prefers-reduced-motion: reduce) {
   .sobre--abriendo { opacity: 0; }
+  .puerta, .sobre--puertas .sobre__punto { transition: none; animation: none; }
   .sobre__carta, .sobre__punto, .invitacion--abierta .portada__texto > * { animation: none; }
   .calendario__circulo path { stroke-dashoffset: 0; transition: none; }
   .fondo-sombras, .acuarela__abeja, .pie__abeja { animation: none; }

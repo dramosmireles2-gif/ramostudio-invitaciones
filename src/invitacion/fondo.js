@@ -123,8 +123,103 @@ function montarMotas(tema) {
   requestAnimationFrame(cuadro);
 }
 
+// Destellos (tema.fondo "destellos"): polvo plateado que cae muy despacio y,
+// de vez en cuando, un destello de cuatro puntas que se enciende y se apaga,
+// como la pedrería de un vestido bajo las luces. Canvas encima del sobre y de la
+// invitación, sin recibir toques; casi transparente. Se detiene con la pestaña
+// oculta y no corre con "reducir movimiento".
+function montarDestellos(tema) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const lienzo = document.createElement('canvas');
+  lienzo.className = 'fondo-destellos';
+  lienzo.setAttribute('aria-hidden', 'true');
+  document.body.prepend(lienzo);
+  const ctx = lienzo.getContext('2d');
+  const v = tema.variables ?? {};
+  const colores = [v['destello'] ?? tema.colores?.accent ?? '#8E97A6', v['destello-2'] ?? tema.colores?.onBand2 ?? '#B9C0CC'];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let ancho = 0;
+  let alto = 0;
+  const medir = () => {
+    ancho = window.innerWidth;
+    alto = window.innerHeight;
+    lienzo.width = ancho * dpr;
+    lienzo.height = alto * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  medir();
+  window.addEventListener('resize', medir);
+  const polvo = (enCualquierParte) => ({
+    x: Math.random() * ancho,
+    y: enCualquierParte ? Math.random() * alto : -8,
+    r: 0.9 + Math.random() * 1.6,
+    color: colores[Math.floor(Math.random() * colores.length)],
+    vx: (Math.random() - 0.5) * 0.25,
+    vy: 0.18 + Math.random() * 0.35,
+    fase: Math.random() * Math.PI * 2,
+    max: 0.35 + Math.random() * 0.4,
+  });
+  const estrella = () => ({
+    x: 20 + Math.random() * (ancho - 40),
+    y: 20 + Math.random() * (alto - 40),
+    tam: 5 + Math.random() * 7,
+    color: colores[Math.floor(Math.random() * colores.length)],
+    vida: -Math.floor(Math.random() * 240), // Espera antes de encenderse.
+    duracion: 70 + Math.random() * 50,
+  });
+  const motas = Array.from({ length: 30 }, () => polvo(true));
+  const estrellas = Array.from({ length: 6 }, estrella);
+  // Destello de cuatro puntas: dos rombos delgados cruzados.
+  const dibujarEstrella = (e, a) => {
+    const t = e.tam * (0.4 + 0.6 * a);
+    ctx.globalAlpha = 0.7 * a;
+    ctx.fillStyle = e.color;
+    ctx.beginPath();
+    ctx.moveTo(e.x, e.y - t); ctx.lineTo(e.x + t * 0.16, e.y); ctx.lineTo(e.x, e.y + t); ctx.lineTo(e.x - t * 0.16, e.y);
+    ctx.moveTo(e.x - t, e.y); ctx.lineTo(e.x, e.y - t * 0.16); ctx.lineTo(e.x + t, e.y); ctx.lineTo(e.x, e.y + t * 0.16);
+    ctx.fill();
+  };
+  let corriendo = true;
+  let par = false;
+  let tiempo = 0;
+  const cuadro = () => {
+    if (!corriendo) return;
+    // Un cuadro sí y uno no: a esta lentitud no se nota y cuesta la mitad.
+    par = !par;
+    if (par) { requestAnimationFrame(cuadro); return; }
+    tiempo += 1;
+    ctx.clearRect(0, 0, ancho, alto);
+    for (let i = 0; i < motas.length; i++) {
+      const m = motas[i];
+      m.x += m.vx + Math.sin(tiempo / 60 + m.fase) * 0.12;
+      m.y += m.vy;
+      if (m.y > alto + 8) { motas[i] = polvo(false); continue; }
+      ctx.globalAlpha = m.max * (0.6 + 0.4 * Math.sin(tiempo / 25 + m.fase));
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < estrellas.length; i++) {
+      const e = estrellas[i];
+      e.vida += 1;
+      if (e.vida < 0) continue;
+      const t = e.vida / e.duracion;
+      if (t >= 1) { estrellas[i] = estrella(); continue; }
+      dibujarEstrella(e, Math.sin(Math.PI * t));
+    }
+    requestAnimationFrame(cuadro);
+  };
+  document.addEventListener('visibilitychange', () => {
+    corriendo = !document.hidden;
+    if (corriendo) requestAnimationFrame(cuadro);
+  });
+  requestAnimationFrame(cuadro);
+}
+
 export function montarFondo(tema) {
   if (tema?.motas) montarMotas(tema);
+  if (tema?.fondo === 'destellos') return montarDestellos(tema);
   if (tema?.fondo !== 'sombras') return;
   const capa = document.createElement('img');
   capa.className = 'fondo-sombras';

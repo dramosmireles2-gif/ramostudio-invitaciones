@@ -16,7 +16,8 @@ export function montar(contenedor, { evento }) {
   // tema.sede "lugar-primero": bajo "Te esperamos en" va el lugar y luego
   // la fecha y la hora (un solo lugar, p. ej. baby shower).
   const lugarPrimero = evento.tema?.sede === 'lugar-primero';
-  contenedor.className = 'sedes';
+  // tema.sede "compacta": "Cómo llegar" y "Waze" lado a lado, hora más chica.
+  contenedor.className = `sedes${evento.tema?.sede === 'compacta' ? ' sedes--compacta' : ''}`;
   contenedor.id = 'donde';
   contenedor.innerHTML = html`
     <h2 class="ev-titulo">${textos(evento).sedes}</h2>
