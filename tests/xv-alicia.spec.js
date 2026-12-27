@@ -22,7 +22,9 @@ test('programa, avisos, vestimenta y regalos con los textos de la familia', asyn
   await expect(programa.nth(2)).toContainText('Entrada y presentación de Alicia');
   await expect(programa.nth(2)).toHaveClass(/programa__momento--destacado/);
   await expect(page.locator('.aviso__titulo')).toHaveText(['Puntualidad', 'Niños menores de 6 años']);
-  await expect(page.locator('.aviso').nth(1).locator('.aviso__texto')).toHaveCount(3);
+  await expect(page.locator('.aviso').nth(1).locator('.aviso__texto')).toHaveCount(2);
+  await expect(page.locator('.aviso').nth(1).locator('.aviso__cierre')).toHaveText('Agradecemos mucho su comprensión y cooperación.');
+  await expect(page.locator('.aviso__icono')).toHaveCount(2);
   await expect(page.locator('.vestimenta__codigo')).toHaveText('Cóctel formal');
   await expect(page.locator('.vestimenta__nota')).toContainText('reservar el color azul');
   await expect(page.locator('.regalos h2')).toHaveText('Mesa de regalos y lluvia de sobres');
