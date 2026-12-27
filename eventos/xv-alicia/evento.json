@@ -220,6 +220,18 @@
         },
         "galeria": [
           {
+            "nombre": "vestido-azul",
+            "anchos": [
+              640,
+              1280,
+              1717
+            ],
+            "ancho": 1717,
+            "alto": 2576,
+            "foco": "50% 30%",
+            "alt": "Alicia de espaldas con los brazos abiertos y su vestido de XV años, en blanco y negro"
+          },
+          {
             "nombre": "de-pie",
             "anchos": [
               640,
@@ -290,6 +302,18 @@
             "alto": 2016,
             "foco": "50% 30%",
             "alt": "Alicia de niña con su corona, en blanco y negro"
+          },
+          {
+            "nombre": "espalda",
+            "anchos": [
+              640,
+              1280,
+              1717
+            ],
+            "ancho": 1717,
+            "alto": 2576,
+            "foco": "50% 30%",
+            "alt": "Alicia con su vestido azul de XV años y su corona, sentada sobre el vuelo del vestido"
           }
         ]
       }
