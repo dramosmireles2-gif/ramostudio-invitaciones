@@ -109,7 +109,7 @@ publica.
 - Textos en español de México.
 - **Cada evento arma su invitación desde `evento.json`:** `secciones` (cuáles y en qué
   orden), `tema` (colores, fuentes, `variables` → `--ev-*`, `portada: "hoja"`, `frase: "cita"`, `vestimenta: "sombrero"`, `fondo: "sombras"` o `"destellos"`, `sede: "lugar-primero"` o `"compacta"`, `apertura: "puertas"`, `programa: "zigzag"` con `itinerario[].icono`), `fotos` (portada,
-  intermedia), `rsvp.modo: "whatsapp"` (respaldo sin backend), `rsvp.soloConEnlace` (cupo limitado: sin enlace personal no se confirma), `rsvp.pedirNombres` (nombre completo de cada persona que asiste, en `rsvp.asistentes`), `rsvp.avisoPases`, `rsvp.cerrarEnLimite` (pasado el día límite ya no se confirma ni edita; en Supabase poner `eventos.rsvp_cierre`), `itinerario` (sección `programa`), `menciones` (papás, padrinos), `nombreCompleto` (bajo el nombre en la portada), `textos.portadaBoton` (botón a confirmar en la portada), `avisos` (sección `avisos`: puntualidad, niños…; cada uno con `icono` reloj/ninos/copa/regalo y `cierre` opcional) y `creditoFotos`. Las
+  intermedia), `rsvp.modo: "whatsapp"` (respaldo sin backend), `rsvp.soloConEnlace` (cupo limitado: sin enlace personal no se confirma), `rsvp.pedirNombres` (nombre completo de cada persona que asiste, en `rsvp.asistentes`), `rsvp.avisoPases`, `rsvp.cerrarEnLimite` (pasado el día límite ya no se confirma ni edita; en Supabase poner `eventos.rsvp_cierre`), `itinerario` (sección `programa`), `menciones` (papás, padrinos), `nombreCompleto` (bajo el nombre en la portada), `textos.portadaBoton` (botón a confirmar en la portada), `avisos` (sección `avisos`: puntualidad, niños…; cada uno con `icono` reloj/ninos/copa/regalo y `cierre` opcional), `album.retos` (sección `album`, paquete Premium: retos de fotos por mesa en `/album/?e=<slug>&m=<mesa>`, cada reto da sus puntos una vez por mesa; hoy solo en el demo, con las fotos en el navegador) y `creditoFotos`. Las
   secciones de `src/invitacion/sections/` son las mismas para todos.
 - **Otros tipos de evento** (`tipo`: `boda`, `xv`, `babyshower`): los textos que cambian
   ("Nos casamos", "Ceremonia y recepción", "los novios", el WhatsApp del panel…) salen de
@@ -147,6 +147,7 @@ index.html                 Web de RamoStudio (se arma por fases, ver docs/web/pl
 terminos/, aviso-de-privacidad/  Legales de la web
 src/site/                  Web de marca: main.js, ajustes.js, site.css (solo tokens y fuentes)
 demo/index.html            Portada del demo (enlaces a invitación y panel)
+album/index.html           Álbum con retos por mesa (QR de cada mesa → ?e=<slug>&m=<mesa>)
 invitacion/index.html      Invitación (plantilla de /<slug>/; respaldo ?e=<slug>&f=<codigo>;
                            ?muestra=1 = portafolio: sin RSVP, mensajes ni familia)
 panel/index.html           Login simulado
@@ -156,10 +157,10 @@ public/CNAME               ramostudio.com.mx (GitHub Pages)
 src/config.js              Dominios (demo y clientes) y constantes de la demo
 src/data/                  ÚNICO acceso a datos (index.js = API, store.local.js)
 src/styles/                tokens.css, base.css, components.css
-src/lib/                   theme, links, fechas, dom
-src/invitacion/sections/   sobre, musica, portada, cuenta, evento, programa, avisos, rsvp, regalos, mensajes
+src/lib/                   theme, links, fechas, dom, qr (códigos QR sin librerías)
+src/invitacion/sections/   sobre, musica, portada, cuenta, evento, programa, avisos, rsvp, regalos, mensajes, album
 src/panel/views/           resumen, familias, mesas, mensajes, regalos, actividad,
-                           datos-evento, exportar, mas
+                           datos-evento, exportar, mas, album
 ```
 
 ## Comandos

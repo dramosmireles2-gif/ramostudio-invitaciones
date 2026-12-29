@@ -7,6 +7,7 @@ import { generarCodigo, normalizarCodigo } from './codigos.js';
 import { personasDe } from './reglas.js';
 import * as remoto from './supabase.js';
 import { rsvpCerrado } from '../lib/fechas.js';
+import * as album from './album.local.js';
 
 const STORAGE_KEY = 'ramostudio:demo:v7'; // Subir la versión cuando cambie la forma del seed.
 // Versiones anteriores: v3–v5 traen la mesa por familia (familia.mesaId) y a
@@ -35,7 +36,7 @@ const ARCHIVOS = Object.fromEntries(
   Object.entries(import.meta.glob('/eventos/*/evento.json', { import: 'default' }))
     .map(([ruta, cargar]) => [ruta.split('/')[2], cargar]),
 );
-const COLECCIONES = ['eventos', 'familias', 'mesas', 'mensajes', 'regalos', 'actividad'];
+const COLECCIONES = ['eventos', 'familias', 'mesas', 'mensajes', 'regalos', 'actividad', 'fotosAlbum'];
 
 // ---------------------------------------------------------------------------
 // Persistencia
@@ -100,7 +101,7 @@ function hidratarSeed(seed) {
     delete f.rsvp.cuando;
     delete f.abrioCuando;
   }
-  for (const item of [...s.mensajes, ...s.actividad]) {
+  for (const item of [...s.mensajes, ...s.actividad, ...s.fotosAlbum]) {
     tiempos.push([item, 'fecha', item.cuando]);
     delete item.cuando;
   }
@@ -168,7 +169,7 @@ function estado() {
 }
 
 // Lo que en la demo no se edita desde el panel y siempre sale del evento.json.
-const CAMPOS_DISENO = ['tema', 'fotos', 'secciones', 'frase', 'fraseSobres', 'creditoFotos', 'rsvp'];
+const CAMPOS_DISENO = ['tema', 'fotos', 'secciones', 'frase', 'fraseSobres', 'creditoFotos', 'rsvp', 'album'];
 
 // La familia del recorrido (código DEMO) se llamaba "Familia Herrera Luna" y la
 // Familia Ramos de antes ahora es "Familia Rangel". Solo cambia los nombres que
@@ -229,6 +230,7 @@ async function cargarEvento(slug) {
         if (k in seed.eventos[0]) ya[k] = structuredClone(seed.eventos[0][k]);
       }
       renombrarFamiliasDemo(s, seed);
+      sembrarAlbum(s, seed, ya.id);
       refrescados.add(slug);
       guardarLocal();
     }
@@ -248,6 +250,7 @@ async function cargarEvento(slug) {
   } else datos = hidratarSeed(seed);
   for (const k of COLECCIONES) s[k].push(...(datos[k] ?? []));
   const nuevo = s.eventos.find((x) => x.slug === slug);
+  if (nuevo && slug === DEMO_EVENT_SLUG) sembrarAlbum(s, seed, nuevo.id);
   if (nuevo && slug !== DEMO_EVENT_SLUG) nuevo._semilla = huellaSeed(seed);
   guardarLocal();
   return nuevo;
@@ -995,4 +998,122 @@ export async function reiniciarDemo() {
   s.eventos = s.eventos.filter((x) => x !== demo);
   for (const k of COLECCIONES.slice(1)) s[k] = s[k].filter((x) => x.eventoId !== demo.id);
   guardarLocal();
+  await album.borrarTodo();
+}
+
+// ---------------------------------------------------------------------------
+// Álbum con retos por mesa (evento.album, paquete Premium)
+// ---------------------------------------------------------------------------
+// Cada mesa tiene su QR (/album/?e=<slug>&m=<mesa>). Los invitados suben fotos
+// de los retos de evento.album.retos y cada reto da sus puntos una sola vez
+// por mesa (la primera foto visible); las demás fotos entran al álbum sin
+// puntos. Los novios pueden ocultar una foto desde su panel: deja de verse en
+// el álbum y deja de contar.
+// Hoy solo el demo: las fotos se guardan en el navegador (album.local.js). Los
+// eventos de Supabase todavía no tienen álbum.
+
+const MAX_AUTOR = 40;
+
+// Fotos del evento.json del demo, si este navegador aún no tiene ninguna.
+function sembrarAlbum(s, seed, eventoId) {
+  if (!seed.fotosAlbum?.length || s.fotosAlbum.some((x) => x.eventoId === eventoId)) return;
+  s.fotosAlbum.push(...hidratarSeed(seed).fotosAlbum);
+}
+
+function eventoConAlbum(eventoId) {
+  const e = eventoPorId(eventoId);
+  if (!e.album?.retos?.length || remotos.has(eventoId)) {
+    throw new DataError('sin_album', 'Este evento no tiene álbum de fotos.');
+  }
+  return e;
+}
+
+// Puntos de cada foto: el primer reto cumplido por mesa cuenta, lo demás no.
+function puntuar(e, fotos) {
+  const valor = new Map(e.album.retos.map((r) => [r.id, r.puntos]));
+  const cumplidos = new Set();
+  const puntos = new Map();
+  for (const f of [...fotos].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const clave = `${f.mesaId}|${f.retoId}`;
+    const cuenta = !f.oculta && f.retoId && valor.has(f.retoId) && !cumplidos.has(clave);
+    if (cuenta) cumplidos.add(clave);
+    puntos.set(f.id, cuenta ? valor.get(f.retoId) : 0);
+  }
+  return puntos;
+}
+
+async function fotoParaMostrar(e, f, puntos, mesas) {
+  const reto = e.album.retos.find((r) => r.id === f.retoId) ?? null;
+  const base = f.foto ? `/eventos/${e.slug}/fotos/${f.foto}` : null;
+  const url = base ? `${base}-640.jpg` : await album.urlArchivo(f.id);
+  return {
+    id: f.id, mesaId: f.mesaId, mesa: mesas.get(f.mesaId)?.nombre ?? 'Sin mesa',
+    retoId: f.retoId ?? null, reto: reto?.titulo ?? null, puntos: puntos.get(f.id) ?? 0,
+    autor: f.autor || null, fecha: f.fecha, oculta: !!f.oculta,
+    src: url, srcGrande: base ? `${base}-1280.jpg` : url,
+  };
+}
+
+// { retos, mesas, fotos (de la más nueva a la más vieja), marcador (mesas con
+// puntos, de más a menos) }. conOcultas: el panel también ve las ocultas.
+export async function getAlbum(eventoId, { conOcultas = false } = {}) {
+  const e = eventoConAlbum(eventoId);
+  const s = estado();
+  const mesasEv = s.mesas.filter((m) => m.eventoId === eventoId);
+  const mesas = new Map(mesasEv.map((m) => [m.id, m]));
+  const todas = s.fotosAlbum.filter((f) => f.eventoId === eventoId);
+  const puntos = puntuar(e, todas);
+  const fotos = (await Promise.all(todas
+    .filter((f) => conOcultas || !f.oculta)
+    .map((f) => fotoParaMostrar(e, f, puntos, mesas))))
+    .filter((f) => f.src)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const marcador = mesasEv.map((m) => {
+    const suyas = todas.filter((f) => f.mesaId === m.id && !f.oculta);
+    return {
+      mesaId: m.id, mesa: m.nombre, fotos: suyas.length,
+      puntos: suyas.reduce((a, f) => a + (puntos.get(f.id) ?? 0), 0),
+      retos: [...new Set(suyas.filter((f) => puntos.get(f.id) > 0).map((f) => f.retoId))],
+    };
+  }).filter((m) => m.fotos).sort((a, b) => b.puntos - a.puntos || a.mesa.localeCompare(b.mesa, 'es-MX', { numeric: true }));
+  return {
+    retos: copia(e.album.retos),
+    mesas: mesasEv.map((m) => ({ id: m.id, nombre: m.nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-MX', { numeric: true })),
+    fotos,
+    marcador,
+  };
+}
+
+// foto: Blob ya reducida (src/lib/foto-subida.js). Devuelve la foto, los
+// puntos que ganó y el total de su mesa.
+export async function subirFotoAlbum(eventoId, { mesaId, retoId = null, autor = '', foto }) {
+  const e = eventoConAlbum(eventoId);
+  const mesa = mesaPorId(mesaId);
+  if (mesa.eventoId !== eventoId) throw new DataError('mesa_no_encontrada', 'No encontramos esta mesa.');
+  if (!(foto instanceof Blob) || !foto.size) throw new DataError('foto_requerida', 'Elige una foto.');
+  if (retoId && !e.album.retos.some((r) => r.id === retoId)) retoId = null;
+  const f = {
+    id: nuevoId('alb'), eventoId, mesaId, retoId,
+    autor: String(autor ?? '').trim().slice(0, MAX_AUTOR), fecha: new Date().toISOString(),
+  };
+  await album.guardarArchivo(f.id, foto);
+  estado().fotosAlbum.push(f);
+  registrarActividad(eventoId, 'album', `${mesa.nombre} subió una foto al álbum.`);
+  await guardar();
+  const { fotos, marcador } = await getAlbum(eventoId);
+  return {
+    foto: fotos.find((x) => x.id === f.id),
+    puntosGanados: fotos.find((x) => x.id === f.id)?.puntos ?? 0,
+    totalMesa: marcador.find((m) => m.mesaId === mesaId)?.puntos ?? 0,
+  };
+}
+
+// Los novios ocultan (o vuelven a mostrar) una foto del álbum.
+export async function ocultarFotoAlbum(fotoId, oculta = true) {
+  const f = estado().fotosAlbum.find((x) => x.id === fotoId);
+  if (!f) throw new DataError('foto_no_encontrada', 'No encontramos esta foto.');
+  eventoConAlbum(f.eventoId);
+  f.oculta = !!oculta;
+  await guardar();
 }

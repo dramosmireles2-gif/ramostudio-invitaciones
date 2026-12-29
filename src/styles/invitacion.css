@@ -709,3 +709,14 @@ body.con-papel { background-color: var(--ev-bg); background-image: var(--ev-pape
   .fondo-sombras, .acuarela__abeja, .pie__abeja { animation: none; }
   .musica__barras i { animation: none; }
 }
+
+/* Sección de la invitación que presenta el álbum (sections/album.js). */
+.album-inv {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+  margin: 24px; padding: 32px 22px; border: 1.5px dashed var(--ev-hilo, var(--ev-line)); border-radius: 14px;
+  background: var(--ev-surface);
+}
+.album-inv__texto { max-width: 32ch; font-size: 17px; line-height: 1.5; color: var(--ev-text); }
+.album-inv__retos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-family: var(--ev-font-title); font-size: 19px; color: var(--ev-text); }
+.album-inv__retos li span { font-family: var(--ev-font-data); font-size: 13px; font-weight: var(--fw-semibold); color: var(--ev-text-2); margin-left: 6px; }
+.album-inv .btn { --btn-bg: var(--ev-action); --btn-bg-press: var(--ev-action); --btn-fg: var(--ev-on-action); --btn-ring: var(--ev-accent); }

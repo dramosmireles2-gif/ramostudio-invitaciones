@@ -6,6 +6,7 @@ import { enlaceFamilia, enlaceWhatsApp } from '../../lib/links.js';
 import { fechaNumerica } from '../../lib/fechas.js';
 import { html, crudo } from '../../lib/dom.js';
 import { textos } from '../../lib/textos.js';
+import { qrSvg, descargarQR } from '../qr.js';
 import {
   goldRule, statusTag, guestRow, chips, paperNote, abrirBottomSheet, abrirConfirmacion, toast, plural,
 } from '../../lib/ui.js';
@@ -375,13 +376,15 @@ export async function montar(destino, ctx) {
     const enlace = enlaceFamilia(evento.slug, f.codigo, f);
     const cuerpo = document.createElement('div');
     cuerpo.className = 'qr';
-    // PENDIENTE: generar el QR real (necesita una librería; preguntar antes de agregarla).
     cuerpo.innerHTML = html`
-      <div class="qr__marco t-meta">Aquí va el código QR de su enlace</div>
+      <div class="qr__marco">${crudo(qrSvg(enlace, { titulo: `QR de ${f.nombre}` }))}</div>
       <p class="t-body">Sirve para un pase impreso o para mostrarlo en la entrada. Lleva a <span class="ficha__url">${enlace}</span>.</p>
       <button class="btn btn--full" type="button" data-descargar>Descargar QR</button>
       <a class="btn btn--secondary btn--full" href="${enlaceWhatsApp(mensajeInvitacion(evento, f, enlace), f.telefono)}" target="_blank" rel="noopener">Mandar el enlace por WhatsApp</a>`;
-    cuerpo.querySelector('[data-descargar]').addEventListener('click', () => toast('En esta demo el QR todavía no se descarga.'));
+    cuerpo.querySelector('[data-descargar]').addEventListener('click', async () => {
+      await descargarQR(enlace, `qr-${f.nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`);
+      toast(`Descargamos el QR de ${f.nombre}.`);
+    });
     abrirBottomSheet({ titulo: 'Su código QR', contenido: cuerpo });
   }
 

@@ -20,7 +20,7 @@ const OG_MAX_BYTES = 300 * 1024; // WhatsApp descarta vistas previas más pesada
 // Carpetas que ya existen en dist/ y páginas de la web de marca (hechas o por
 // hacer, ver docs/web/plan-web.md): un evento no puede llamarse así.
 const RESERVADOS = new Set([
-  'invitacion', 'panel', 'eventos', 'assets', 'fonts', 'demo', 'src',
+  'invitacion', 'album', 'panel', 'eventos', 'assets', 'fonts', 'demo', 'src',
   'terminos', 'aviso-de-privacidad', 'portafolio', 'bodas', 'xv-anos',
 ]);
 
