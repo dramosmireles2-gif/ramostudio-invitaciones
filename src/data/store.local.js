@@ -510,6 +510,7 @@ export async function getEventoPorId(eventoId) {
 const CAMPOS_EVENTO = [
   'titulo', 'anfitriones', 'ciudad', 'hora', 'frase', 'padres', 'padrinos', 'sedes',
   'itinerario', 'vestimenta', 'musica', 'tema', 'fechaLimiteRsvpDiasAntes', 'lluviaDeSobres',
+  'plano',
 ];
 
 export async function actualizarEvento(eventoId, cambios) {
@@ -746,6 +747,16 @@ export async function eliminarMesa(mesaId) {
   for (const f of s.familias) for (const p of f.personas) if (p.mesaId === mesaId) p.mesaId = null;
   s.mesas = s.mesas.filter((x) => x.id !== mesaId);
   await guardar();
+}
+
+// Plano del salón (src/lib/plano.js): dónde va cada mesa, su forma y los
+// elementos (pista, músicos, regalos…). Se guarda en evento.plano, que en
+// Supabase viaja con los datos del evento; no se anota en la actividad.
+export async function guardarPlano(eventoId, plano) {
+  const e = eventoPorId(eventoId);
+  e.plano = copia(plano);
+  await guardar();
+  return copia(e.plano);
 }
 
 // Sienta a varias personas en una mesa (mesaId = null las deja sin mesa). Es
