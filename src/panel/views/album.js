@@ -10,14 +10,14 @@ import { qrSvg, descargarQR } from '../qr.js';
 const archivoMesa = (evento, mesa) => `qr-${evento.slug}-${mesa.nombre.toLowerCase().replace(/\s+/g, '-')}`;
 
 // Hoja de tarjetas para imprimir: una por mesa, 2 por fila en carta.
-function imprimirTarjetas(evento, mesas) {
+function imprimirTarjetas(evento, mesas, clave) {
   const hoja = document.createElement('div');
   hoja.className = 'tarjetas-qr';
   hoja.innerHTML = mesas.map((m) => html`
     <div class="tarjeta-qr">
       <p class="tarjeta-qr__etiqueta">Retos de fotos</p>
       <p class="tarjeta-qr__mesa">${m.nombre}</p>
-      <div class="tarjeta-qr__codigo">${crudo(qrSvg(enlaceAlbum(evento.slug, m.id), { titulo: `QR de la ${m.nombre}` }))}</div>
+      <div class="tarjeta-qr__codigo">${crudo(qrSvg(enlaceAlbum(evento.slug, m.id, clave), { titulo: `QR de la ${m.nombre}` }))}</div>
       <p class="tarjeta-qr__texto">Escanea con la cámara, cumple los retos con tu mesa y suma puntos.</p>
       <p class="tarjeta-qr__nombres">${evento.titulo}</p>
     </div>`).join('');
@@ -44,6 +44,19 @@ export async function montar(destino, ctx) {
 
   async function pintar() {
     const album = await data.getAlbum(evento.id, { conOcultas: true });
+    if (!album.acceso) {
+      caja.innerHTML = html`<div class="sheet mas__vacio">${crudo(goldRule({ ornament: true, width: '50%' }))}
+        <h3 class="t-h2">Su álbum aún no está activo</h3>
+        <p class="t-body">El álbum con retos es parte del paquete Premium. Cuando lo activemos, aquí van a encontrar los códigos QR de sus mesas y todas las fotos.</p></div>`;
+      return;
+    }
+    if (!album.mesas.length) {
+      caja.innerHTML = html`<div class="sheet mas__vacio">${crudo(goldRule({ ornament: true, width: '50%' }))}
+        <h3 class="t-h2">Primero, sus mesas</h3>
+        <p class="t-body">Cada mesa lleva su código QR. Agreguen sus mesas en la pestaña Mesas y aquí aparecerán sus tarjetas para imprimir.</p>
+        <a class="btn" href="#mesas">Ir a Mesas</a></div>`;
+      return;
+    }
     const visibles = album.fotos.filter((f) => !f.oculta);
     const retosCumplidos = album.marcador.reduce((a, m) => a + m.retos.length, 0);
     const mesasConFotos = new Set(album.fotos.map((f) => f.mesaId));
@@ -80,7 +93,7 @@ export async function montar(destino, ctx) {
           <div class="album-panel__lista-qr">${album.mesas.map((m) => crudo(html`
             <button class="btn btn--secondary" type="button" data-qr="${m.id}">${m.nombre}</button>`))}</div>
         </details>
-        <a class="btn btn--quiet" href="${rutaAlbum(evento.slug)}" target="_blank" rel="noopener">Ver el álbum como invitado</a>
+        <a class="btn btn--quiet" href="${rutaAlbum(evento.slug, null, album.clave)}" target="_blank" rel="noopener">Ver el álbum como invitado</a>
       </section>
 
       <section class="album-panel__bloque" aria-labelledby="ap-fotos">
@@ -94,9 +107,9 @@ export async function montar(destino, ctx) {
             <p class="t-body">Todavía no hay fotos. El día de su boda van a ir apareciendo aquí.</p></div>`)}
       </section>`;
 
-    caja.querySelector('[data-imprimir]').addEventListener('click', () => imprimirTarjetas(evento, album.mesas));
+    caja.querySelector('[data-imprimir]').addEventListener('click', () => imprimirTarjetas(evento, album.mesas, album.clave));
     for (const b of caja.querySelectorAll('[data-qr]')) {
-      b.addEventListener('click', () => abrirQRMesa(album.mesas.find((m) => m.id === b.dataset.qr)));
+      b.addEventListener('click', () => abrirQRMesa(album.mesas.find((m) => m.id === b.dataset.qr), album.clave));
     }
     for (const b of caja.querySelectorAll('[data-chip]')) {
       b.addEventListener('click', () => { filtro = b.dataset.chip; pintar(); });
@@ -106,8 +119,8 @@ export async function montar(destino, ctx) {
     }
   }
 
-  function abrirQRMesa(mesa) {
-    const enlace = enlaceAlbum(evento.slug, mesa.id);
+  function abrirQRMesa(mesa, clave) {
+    const enlace = enlaceAlbum(evento.slug, mesa.id, clave);
     const cuerpo = document.createElement('div');
     cuerpo.className = 'qr';
     cuerpo.innerHTML = html`

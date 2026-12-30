@@ -1004,15 +1004,18 @@ export async function reiniciarDemo() {
 // ---------------------------------------------------------------------------
 // Álbum con retos por mesa (evento.album, paquete Premium)
 // ---------------------------------------------------------------------------
-// Cada mesa tiene su QR (/album/?e=<slug>&m=<mesa>). Los invitados suben fotos
-// de los retos de evento.album.retos y cada reto da sus puntos una sola vez
-// por mesa (la primera foto visible); las demás fotos entran al álbum sin
-// puntos. Los novios pueden ocultar una foto desde su panel: deja de verse en
-// el álbum y deja de contar.
-// Hoy solo el demo: las fotos se guardan en el navegador (album.local.js). Los
-// eventos de Supabase todavía no tienen álbum.
+// Cada mesa tiene su QR (/album/?e=<slug>&m=<mesa>&k=<clave>). Los invitados
+// suben fotos de los retos de evento.album.retos y cada reto da sus puntos una
+// sola vez por mesa (la primera foto visible); las demás fotos entran al álbum
+// sin puntos. Los novios pueden ocultar una foto desde su panel: deja de verse
+// en el álbum y deja de contar.
+// - Demo: las fotos se guardan en el navegador (album.local.js), sin clave.
+// - Eventos de Supabase: las fotos van al bucket "album" y sus datos a la tabla
+//   fotos_album; sin la clave del QR no se ven ni se suben (ver supabase.js).
 
 const MAX_AUTOR = 40;
+// id → { eventoId, datos } de las fotos de Supabase leídas por la pareja (para ocultarlas).
+const fotosRemotas = new Map();
 
 // Fotos del evento.json del demo, si este navegador aún no tiene ninguna.
 function sembrarAlbum(s, seed, eventoId) {
@@ -1022,11 +1025,12 @@ function sembrarAlbum(s, seed, eventoId) {
 
 function eventoConAlbum(eventoId) {
   const e = eventoPorId(eventoId);
-  if (!e.album?.retos?.length || remotos.has(eventoId)) {
-    throw new DataError('sin_album', 'Este evento no tiene álbum de fotos.');
-  }
+  if (!e.album?.retos?.length) throw new DataError('sin_album', 'Este evento no tiene álbum de fotos.');
   return e;
 }
+
+const normalizarClave = (clave) => String(clave ?? '').trim().toUpperCase() || null;
+const ordenMesas = (a, b) => a.nombre.localeCompare(b.nombre, 'es-MX', { numeric: true });
 
 // Puntos de cada foto: el primer reto cumplido por mesa cuenta, lo demás no.
 function puntuar(e, fotos) {
@@ -1042,75 +1046,128 @@ function puntuar(e, fotos) {
   return puntos;
 }
 
-async function fotoParaMostrar(e, f, puntos, mesas) {
-  const reto = e.album.retos.find((r) => r.id === f.retoId) ?? null;
-  const base = f.foto ? `/eventos/${e.slug}/fotos/${f.foto}` : null;
-  const url = base ? `${base}-640.jpg` : await album.urlArchivo(f.id);
-  return {
-    id: f.id, mesaId: f.mesaId, mesa: mesas.get(f.mesaId)?.nombre ?? 'Sin mesa',
-    retoId: f.retoId ?? null, reto: reto?.titulo ?? null, puntos: puntos.get(f.id) ?? 0,
-    autor: f.autor || null, fecha: f.fecha, oculta: !!f.oculta,
-    src: url, srcGrande: base ? `${base}-1280.jpg` : url,
-  };
+// Fotos crudas, mesas y clave de un evento: { acceso, clave, mesas, fotos:
+// [{ ...datos, src, srcMini }] }. acceso = false: invitado sin la clave del QR.
+async function leerAlbum(e, clave) {
+  const info = remotos.get(e.id);
+  if (!info) {
+    const fotos = await Promise.all(estado().fotosAlbum.filter((f) => f.eventoId === e.id).map(async (f) => {
+      const base = f.foto ? `/eventos/${e.slug}/fotos/${f.foto}` : null;
+      const url = base ? `${base}-1280.jpg` : await album.urlArchivo(f.id);
+      return { ...f, src: url, srcMini: base ? `${base}-640.jpg` : url };
+    }));
+    const mesas = estado().mesas.filter((m) => m.eventoId === e.id).map((m) => ({ id: m.id, nombre: m.nombre }));
+    return { acceso: true, clave: null, mesas, fotos: fotos.filter((f) => f.src) };
+  }
+  const conUrls = (filas) => filas.map((f) => ({
+    ...f, src: remoto.urlFotoAlbum(f.ruta), srcMini: remoto.urlFotoAlbum(f.ruta.replace(/\.jpg$/, '-mini.jpg')),
+  }));
+  try {
+    if (info.pareja) {
+      const sesion = await remoto.sesion();
+      if (!sesion) throw new DataError('sesion_vencida', 'Su sesión venció. Vuelvan a entrar a su panel.');
+      const [claveEv, filas] = await Promise.all([
+        remoto.claveAlbum(e.id, sesion.token), remoto.fotosAlbumPareja(e.id, sesion.token),
+      ]);
+      for (const f of filas) fotosRemotas.set(f.id, { eventoId: e.id, datos: f });
+      const mesas = estado().mesas.filter((m) => m.eventoId === e.id).map((m) => ({ id: m.id, nombre: m.nombre }));
+      return { acceso: !!claveEv, clave: claveEv, mesas, fotos: conUrls(filas) };
+    }
+    const c = normalizarClave(clave);
+    const r = c ? await remoto.albumPublico(info.slug, c) : null;
+    if (!r) return { acceso: false, clave: null, mesas: [], fotos: [] };
+    return { acceso: true, clave: c, mesas: r.mesas, fotos: conUrls(r.fotos) };
+  } catch (err) {
+    throw errorRemoto(err);
+  }
 }
 
-// { retos, mesas, fotos (de la más nueva a la más vieja), marcador (mesas con
-// puntos, de más a menos) }. conOcultas: el panel también ve las ocultas.
-export async function getAlbum(eventoId, { conOcultas = false } = {}) {
+// { acceso, clave, retos, mesas, fotos (de la más nueva a la más vieja),
+// marcador (mesas con puntos, de más a menos) }. conOcultas: el panel también
+// ve las ocultas. clave: la del QR (solo eventos de Supabase; la pareja no la
+// necesita). Sin acceso, solo los retos.
+export async function getAlbum(eventoId, { conOcultas = false, clave = null } = {}) {
   const e = eventoConAlbum(eventoId);
-  const s = estado();
-  const mesasEv = s.mesas.filter((m) => m.eventoId === eventoId);
-  const mesas = new Map(mesasEv.map((m) => [m.id, m]));
-  const todas = s.fotosAlbum.filter((f) => f.eventoId === eventoId);
-  const puntos = puntuar(e, todas);
-  const fotos = (await Promise.all(todas
+  const leido = await leerAlbum(e, clave);
+  const mesas = new Map(leido.mesas.map((m) => [m.id, m]));
+  const puntos = puntuar(e, leido.fotos);
+  const retos = new Map(e.album.retos.map((r) => [r.id, r]));
+  const fotos = leido.fotos
     .filter((f) => conOcultas || !f.oculta)
-    .map((f) => fotoParaMostrar(e, f, puntos, mesas))))
-    .filter((f) => f.src)
+    .map((f) => ({
+      id: f.id, mesaId: f.mesaId, mesa: mesas.get(f.mesaId)?.nombre ?? 'Sin mesa',
+      retoId: f.retoId ?? null, reto: retos.get(f.retoId)?.titulo ?? null, puntos: puntos.get(f.id) ?? 0,
+      autor: f.autor || null, fecha: f.fecha, oculta: !!f.oculta, src: f.srcMini, srcGrande: f.src,
+    }))
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
-  const marcador = mesasEv.map((m) => {
-    const suyas = todas.filter((f) => f.mesaId === m.id && !f.oculta);
+  const marcador = leido.mesas.map((m) => {
+    const suyas = leido.fotos.filter((f) => f.mesaId === m.id && !f.oculta);
     return {
       mesaId: m.id, mesa: m.nombre, fotos: suyas.length,
       puntos: suyas.reduce((a, f) => a + (puntos.get(f.id) ?? 0), 0),
       retos: [...new Set(suyas.filter((f) => puntos.get(f.id) > 0).map((f) => f.retoId))],
     };
-  }).filter((m) => m.fotos).sort((a, b) => b.puntos - a.puntos || a.mesa.localeCompare(b.mesa, 'es-MX', { numeric: true }));
+  }).filter((m) => m.fotos).sort((a, b) => b.puntos - a.puntos || ordenMesas(a, b));
   return {
-    retos: copia(e.album.retos),
-    mesas: mesasEv.map((m) => ({ id: m.id, nombre: m.nombre }))
-      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-MX', { numeric: true })),
-    fotos,
-    marcador,
+    acceso: leido.acceso, clave: leido.clave, retos: copia(e.album.retos),
+    mesas: [...leido.mesas].sort(ordenMesas), fotos, marcador,
   };
 }
 
-// foto: Blob ya reducida (src/lib/foto-subida.js). Devuelve la foto, los
-// puntos que ganó y el total de su mesa.
-export async function subirFotoAlbum(eventoId, { mesaId, retoId = null, autor = '', foto }) {
+// foto y mini: Blob ya reducidas (src/lib/foto-subida.js). Devuelve la foto,
+// los puntos que ganó y el total de su mesa.
+export async function subirFotoAlbum(eventoId, { mesaId, retoId = null, autor = '', foto, mini = null, clave = null }) {
   const e = eventoConAlbum(eventoId);
-  const mesa = mesaPorId(mesaId);
-  if (mesa.eventoId !== eventoId) throw new DataError('mesa_no_encontrada', 'No encontramos esta mesa.');
   if (!(foto instanceof Blob) || !foto.size) throw new DataError('foto_requerida', 'Elige una foto.');
   if (retoId && !e.album.retos.some((r) => r.id === retoId)) retoId = null;
+  const antes = await getAlbum(eventoId, { clave });
+  if (!antes.acceso) throw new DataError('album_cerrado', 'Escanea el código QR de tu mesa para subir fotos.');
+  const mesa = antes.mesas.find((m) => m.id === mesaId);
+  if (!mesa) throw new DataError('mesa_no_encontrada', 'No encontramos esta mesa.');
   const f = {
     id: nuevoId('alb'), eventoId, mesaId, retoId,
-    autor: String(autor ?? '').trim().slice(0, MAX_AUTOR), fecha: new Date().toISOString(),
+    autor: String(autor ?? '').trim().slice(0, MAX_AUTOR),
   };
-  await album.guardarArchivo(f.id, foto);
-  estado().fotosAlbum.push(f);
-  registrarActividad(eventoId, 'album', `${mesa.nombre} subió una foto al álbum.`);
-  await guardar();
-  const { fotos, marcador } = await getAlbum(eventoId);
+  const info = remotos.get(eventoId);
+  if (info) {
+    f.ruta = `${eventoId}/${antes.clave}/${f.id}.jpg`;
+    try {
+      const token = info.pareja ? (await remoto.sesion())?.token ?? null : null;
+      await Promise.all([
+        remoto.subirArchivoAlbum(f.ruta, foto, token),
+        remoto.subirArchivoAlbum(f.ruta.replace(/\.jpg$/, '-mini.jpg'), mini ?? foto, token),
+      ]);
+      await remoto.invitadoFotoAlbum(info.slug, antes.clave, f, token);
+    } catch (err) {
+      throw errorRemoto(err);
+    }
+  } else {
+    f.fecha = new Date().toISOString();
+    await album.guardarArchivo(f.id, foto);
+    estado().fotosAlbum.push(f);
+    registrarActividad(eventoId, 'album', `${mesa.nombre} subió una foto al álbum.`);
+    await guardar();
+  }
+  const { fotos, marcador } = await getAlbum(eventoId, { clave: antes.clave });
+  const nueva = fotos.find((x) => x.id === f.id);
   return {
-    foto: fotos.find((x) => x.id === f.id),
-    puntosGanados: fotos.find((x) => x.id === f.id)?.puntos ?? 0,
+    foto: nueva ?? null,
+    puntosGanados: nueva?.puntos ?? 0,
     totalMesa: marcador.find((m) => m.mesaId === mesaId)?.puntos ?? 0,
   };
 }
 
 // Los novios ocultan (o vuelven a mostrar) una foto del álbum.
 export async function ocultarFotoAlbum(fotoId, oculta = true) {
+  const remota = fotosRemotas.get(fotoId);
+  if (remota) {
+    const sesion = await remoto.sesion();
+    if (!sesion) throw new DataError('sesion_vencida', 'Su sesión venció. Vuelvan a entrar a su panel.');
+    const datos = { ...remota.datos, oculta: !!oculta };
+    try { await remoto.guardarFotoAlbum(datos, sesion.token); } catch (err) { throw errorRemoto(err); }
+    remota.datos = datos;
+    return;
+  }
   const f = estado().fotosAlbum.find((x) => x.id === fotoId);
   if (!f) throw new DataError('foto_no_encontrada', 'No encontramos esta foto.');
   eventoConAlbum(f.eventoId);

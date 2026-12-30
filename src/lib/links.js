@@ -100,7 +100,7 @@ export function leerParametros(search = location.search) {
   const pagina = document.querySelector('meta[name="ramostudio:evento"]')?.content;
   return {
     slug: pagina ?? p.get('e'), codigo: p.get('f'), familia: leerDatosFamilia(p.get('d')),
-    muestra: p.get('muestra') === '1', mesa: p.get('m'),
+    muestra: p.get('muestra') === '1', mesa: p.get('m'), clave: p.get('k'),
   };
 }
 
@@ -109,14 +109,16 @@ export function rutaMuestra(slug) {
   return `${rutaInvitacion(slug)}?muestra=1`;
 }
 
-// Álbum con retos (evento.album): /album/?e=<slug>&m=<mesa>. El QR de cada
-// mesa lleva el enlace completo; sin mesa, el invitado la elige.
-export function rutaAlbum(slug, mesaId = null) {
+// Álbum con retos (evento.album): /album/?e=<slug>&m=<mesa>&k=<clave>. El QR
+// de cada mesa lleva el enlace completo; la clave (eventos de clientes) abre el
+// álbum de ese evento. Sin mesa, el invitado la elige.
+export function rutaAlbum(slug, mesaId = null, clave = null) {
   const p = new URLSearchParams({ e: slug });
   if (mesaId) p.set('m', mesaId);
+  if (clave) p.set('k', clave);
   return `/album/?${p}`;
 }
 
-export function enlaceAlbum(slug, mesaId) {
-  return new URL(rutaAlbum(slug, mesaId), baseUrlEvento(slug)).toString();
+export function enlaceAlbum(slug, mesaId, clave = null) {
+  return new URL(rutaAlbum(slug, mesaId, clave), baseUrlEvento(slug)).toString();
 }

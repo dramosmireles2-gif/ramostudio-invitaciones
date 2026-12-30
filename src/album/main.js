@@ -5,13 +5,14 @@ import * as data from '../data/index.js';
 import { DEMO_EVENT_SLUG } from '../config.js';
 import { leerParametros, rutaInvitacion } from '../lib/links.js';
 import { aplicarTema } from '../lib/theme.js';
-import { reducirFoto } from '../lib/foto-subida.js';
+import { prepararFoto } from '../lib/foto-subida.js';
 import { html, crudo } from '../lib/dom.js';
 import { textos } from '../lib/textos.js';
 
 const app = document.getElementById('app');
 const claveMesa = (slug) => `ramostudio:album:${slug}:mesa`;
 const claveAutor = (slug) => `ramostudio:album:${slug}:autor`;
+const claveQR = (slug) => `ramostudio:album:${slug}:clave`;
 
 function leer(clave) {
   try { return localStorage.getItem(clave); } catch { return null; }
@@ -24,12 +25,15 @@ const lugar = (n) => `${n}.${n === 1 || n === 3 ? 'er' : 'º'} lugar`;
 const puntosTexto = (n) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
 
 async function iniciar() {
-  const { slug, mesa: mesaUrl } = leerParametros();
+  const { slug, mesa: mesaUrl, clave: claveUrl } = leerParametros();
   const evento = await data.getEvento(slug || DEMO_EVENT_SLUG);
   aplicarTema(evento.tema);
   document.title = `Álbum · ${evento.titulo}`;
   const demo = evento.slug === DEMO_EVENT_SLUG;
-  let album = await data.getAlbum(evento.id);
+  // La clave del QR se recuerda: después pueden volver sin escanear.
+  if (claveUrl) escribir(claveQR(evento.slug), claveUrl);
+  const clave = claveUrl || leer(claveQR(evento.slug));
+  let album = await data.getAlbum(evento.id, { clave });
   const existe = (id) => album.mesas.some((m) => m.id === id);
   if (mesaUrl && existe(mesaUrl)) escribir(claveMesa(evento.slug), mesaUrl);
   let mesaId = [mesaUrl, leer(claveMesa(evento.slug))].find((id) => id && existe(id)) ?? null;
@@ -129,9 +133,23 @@ async function iniciar() {
     </section>`;
   }
 
+  // Sin la clave del QR (evento de cliente): los retos, sin fotos.
+  function vistaSinAcceso() {
+    return html`<section class="album__bloque" aria-labelledby="album-sin">
+      <h2 class="album__subtitulo" id="album-sin">El día de ${textos(evento).evento}</h2>
+      <p class="album__nota">En cada mesa habrá un código QR. Escanéalo con la cámara de tu celular para subir tus fotos y ver el álbum.</p>
+      <ol class="album__lista">${album.retos.map((r) => crudo(html`
+        <li class="album__reto"><div class="album__reto-texto">
+          <span class="album__reto-titulo">${r.titulo}</span>
+          <span class="album__reto-puntos">+${r.puntos} puntos</span>
+        </div></li>`))}</ol>
+    </section>`;
+  }
+
   function pintar({ enfocar = false } = {}) {
     let cuerpo;
-    if (pendiente) cuerpo = vistaConfirmar();
+    if (!album.acceso) cuerpo = vistaSinAcceso();
+    else if (pendiente) cuerpo = vistaConfirmar();
     else if (eligiendo) cuerpo = vistaMesas();
     else cuerpo = vistaRetos() + vistaGaleria();
     app.innerHTML = cabeza + cuerpo + html`
@@ -163,8 +181,8 @@ async function iniciar() {
     const archivo = input?.files?.[0];
     if (!archivo) return;
     try {
-      const blob = await reducirFoto(archivo);
-      pendiente = { retoId: input.dataset.reto || null, blob, url: URL.createObjectURL(blob) };
+      const { foto, mini } = await prepararFoto(archivo);
+      pendiente = { retoId: input.dataset.reto || null, blob: foto, mini, url: URL.createObjectURL(foto) };
       aviso = null;
       pintar();
       scrollTo(0, 0);
@@ -183,7 +201,9 @@ async function iniciar() {
     const autor = form.autor.value.trim();
     if (autor) escribir(claveAutor(evento.slug), autor);
     try {
-      const r = await data.subirFotoAlbum(evento.id, { mesaId, retoId: pendiente.retoId, autor, foto: pendiente.blob });
+      const r = await data.subirFotoAlbum(evento.id, {
+        mesaId, retoId: pendiente.retoId, autor, foto: pendiente.blob, mini: pendiente.mini, clave,
+      });
       const mesa = album.mesas.find((m) => m.id === mesaId).nombre;
       aviso = r.puntosGanados
         ? `¡+${r.puntosGanados} puntos para la ${mesa}! Ya van ${puntosTexto(r.totalMesa)}.`
@@ -191,7 +211,7 @@ async function iniciar() {
           ? `Tu foto ya está en el álbum. Ese reto ya lo había cumplido tu mesa: prueben otro para sumar puntos.`
           : 'Tu foto ya está en el álbum.';
       pendiente = null;
-      album = await data.getAlbum(evento.id);
+      album = await data.getAlbum(evento.id, { clave });
       pintar({ enfocar: true });
     } catch (err) {
       boton.disabled = false;
