@@ -1,6 +1,7 @@
 // Vista "Mesas" del panel (diseño de Claude Design, PanelMesas.jsx), por persona.
-// Totales, plano del salón (plano-salon.js: el salón visto desde arriba, con
-// pista, músicos y cada mesa con sus lugares) o lista por mesa, avisos
+// Totales, plano del salón (en la demo y en Premium, plano-salon.js: el salón
+// visto desde arriba con pista, músicos y cada mesa con sus lugares; en los
+// demás, un círculo por persona) o lista por mesa, avisos
 // "Para revisar" y una hoja por mesa: ocupación, lugares, familias plegables
 // con sus personas, dividir familias y mover personas a otra mesa.
 // En escritorio es la misma columna con un ancho máximo.
@@ -67,7 +68,7 @@ export async function montar(destino, ctx) {
     sinMesa = gente.filter((p) => p.ocupa && !p.mesaId);
     planoActual = completarPlano(ev.plano, mesas);
     // Si ya tenían plano y hay mesas nuevas, su lugar se guarda.
-    if (ev.plano?.salon && Object.keys(planoActual.mesas).sort().join() !== Object.keys(ev.plano.mesas ?? {}).sort().join()) {
+    if (conPlanoSalon && ev.plano?.salon && Object.keys(planoActual.mesas).sort().join() !== Object.keys(ev.plano.mesas ?? {}).sort().join()) {
       await data.guardarPlano(evento.id, planoActual);
     }
   }
@@ -98,7 +99,63 @@ export async function montar(destino, ctx) {
     });
   }
 
+  function mesaMini(m, tam = 124) {
+    // Primero quienes ocupan lugar (confirmados y luego pendientes), después
+    // quienes no asisten pero siguen sentados; al final los lugares libres.
+    const asientos = [...m.sentadas].sort((a, b) => ordenEstado[a.estado] - ordenEstado[b.estado]);
+    const total = Math.max(m.capacidad, asientos.length);
+    // Con muchos lugares la mesa crece para que no se empalmen (cada lugar
+    // conserva su tamaño); pasando 300 px, los lugares se achican un poco.
+    let lado = tam * 0.165;
+    const separacion = 1.15;
+    tam = Math.max(tam, Math.min(300, Math.ceil((total * lado * separacion) / (2 * Math.PI * 0.4))));
+    const orbita = tam * 0.4;
+    lado = Math.max(12, Math.min(lado, (2 * Math.PI * orbita) / total / separacion));
+    const corto = textoCapacidad(m.ocupados, m.capacidad, { corto: true });
+    let ocupando = 0;
+    const lugares = Array.from({ length: total }, (_, k) => {
+      const a = (k / total) * Math.PI * 2 - Math.PI / 2;
+      const left = (tam / 2 + Math.cos(a) * orbita - lado / 2).toFixed(1);
+      const top = (tam / 2 + Math.sin(a) * orbita - lado / 2).toFixed(1);
+      const p = asientos[k];
+      const estilo = `left:${left}px;top:${top}px`;
+      if (!p || (preferencias.soloConfirmados && p.estado !== 'confirmado')) {
+        return crudo(html`<span class="mesa-mini__lugar mesa-mini__lugar--libre" style="${estilo}"></span>`);
+      }
+      if (p.ocupa) ocupando += 1;
+      // Los lugares de más (pasando la capacidad) se ven en rojo.
+      const clase = !p.ocupa ? 'no' : ocupando > m.capacidad ? 'exceso' : p.estado === 'confirmado' ? 'confirmado' : 'pendiente';
+      return crudo(html`<button class="mesa-mini__lugar mesa-mini__lugar--${clase}" type="button" style="${estilo}"
+        data-persona="${p.id}" aria-label="${p.nombre}, ${p.familia}, ${ESTADO_PERSONA[p.estado]}">${iniciales(p.nombre)}</button>`);
+    });
+    return html`<div class="mesa-mini${tam > 124 ? ' mesa-mini--grande' : ''}" style="--tam:${tam}px;--lado:${lado.toFixed(1)}px">
+      ${lugares}
+      <button class="mesa-mini__centro mesa-mini__centro--${corto.estado}" type="button" data-mesa="${m.id}"
+        aria-label="${m.nombre}, ${m.ocupados} de ${m.capacidad} lugares. ${m.cap.texto}">
+        <span class="mesa-mini__nombre">${m.nombre}</span>
+        <span class="mesa-mini__cupo">${corto.texto}</span>
+      </button>
+    </div>`;
+  }
+
+  function planoSencillo() {
+    const muestra = (texto, clase) => crudo(html`<span class="leyenda__item"><span class="leyenda__muestra mesa-mini__lugar--${clase}"></span>${texto}</span>`);
+    return html`<div class="sheet plano">
+      ${crudo(segmented('mostrar', [['todos', 'Todos'], ['conf', 'Solo confirmados']], preferencias.soloConfirmados ? 'conf' : 'todos', 'Qué lugares mostrar'))}
+      <div class="plano__novios t-meta">Mesa de los novios</div>
+      <div class="plano__mesas">${mesas.map((m) => crudo(mesaMini(m)))}</div>
+      <div class="leyenda">${muestra('Confirmado', 'confirmado')}${muestra('Por confirmar', 'pendiente')}${muestra('De más', 'exceso')}${muestra('No asiste', 'no')}${muestra('Libre', 'libre')}</div>
+      <p class="t-meta">Cada círculo es una persona, con sus iniciales. Toquen un círculo para ver quién es, o el centro de una mesa para acomodarla.</p>
+    </div>`;
+  }
+
+  // Plano del salón completo (pista, músicos, formas de mesa, zoom): en la demo
+  // y en los eventos con paquete Premium (evento.paquete en su evento.json).
+  // Los demás conservan el plano sencillo de arriba.
+  const conPlanoSalon = ctx.demo || evento.paquete === 'premium';
+
   function plano() {
+    if (!conPlanoSalon) return planoSencillo();
     const muestra = (texto, clase) => crudo(html`<span class="leyenda__item"><span class="leyenda__muestra mesa-mini__lugar--${clase}"></span>${texto}</span>`);
     return html`<div class="sheet plano">
       ${crudo(segmented('mostrar', [['todos', 'Todos'], ['conf', 'Solo confirmados']], preferencias.soloConfirmados ? 'conf' : 'todos', 'Qué lugares mostrar'))}

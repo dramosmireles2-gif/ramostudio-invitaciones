@@ -106,7 +106,8 @@ publica.
   `aplicarTemaPanel` → variables `--pn-*`); sin paleta propia queda la marca. Sus ajustes
   siguen `evento.secciones`: sin `regalos` no hay mesa de regalos; frase, vestimenta y
   canción se editan en "Datos de su invitación" solo si la invitación las tiene.
-- **Plano del salón** (vista Mesas del panel): el salón visto desde arriba con pista, músicos,
+- **Plano del salón** (vista Mesas del panel, solo en la demo y con `"paquete": "premium"` en el
+  `evento.json`; los demás eventos conservan el plano sencillo): el salón visto desde arriba con pista, músicos,
   mesa de novios, regalos, postres… y cada mesa (redonda, cuadrada o rectangular) con sus lugares;
   zoom, pellizco y "Ajustar". Se guarda en `evento.plano` (en cm; `src/lib/plano.js` y
   `src/panel/views/plano-salon.js`). Sin plano guardado se arma uno inicial que no se guarda

@@ -117,7 +117,30 @@ test('en el plano, los lugares de una mesa grande no se empalman', async ({ page
     for (const capacidad of [10, 20, 30]) await d.crearMesa(ev.id, { nombre: `Mesa de ${capacidad}`, capacidad });
   });
   await page.goto('/panel/app.html#mesas');
-  await expect(page.locator('.plano-salon [data-obj^="mesa:"]')).toHaveCount(3);
+  await expect(page.locator('.mesa-mini')).toHaveCount(3);
+  const choques = await page.evaluate(() => [...document.querySelectorAll('.mesa-mini')].reduce((n, mesa) => {
+    const r = [...mesa.querySelectorAll('.mesa-mini__lugar')].map((e) => e.getBoundingClientRect());
+    return n + r.filter((a, i) => { const b = r[(i + 1) % r.length]; return Math.hypot(a.x - b.x, a.y - b.y) < a.width; }).length;
+  }, 0));
+  expect(choques).toBe(0);
+});
+
+// Demo (Mariana & Diego): entra directo, sin login.
+async function entrarAlDemo(page) {
+  await page.goto('/panel/');
+  await page.waitForURL('**/panel/app.html**');
+  await page.goto('/panel/app.html#mesas');
+}
+
+test('plano del salón (demo): lugares sin encimarse y mesas sin chocar', async ({ page }) => {
+  await entrarAlDemo(page);
+  await page.evaluate(async () => {
+    const d = await import('/src/data/index.js');
+    const ev = await d.getEvento('mariana-diego');
+    for (const capacidad of [10, 20, 30]) await d.crearMesa(ev.id, { nombre: `Mesa de ${capacidad}`, capacidad });
+  });
+  await page.reload();
+  await expect(page.locator('.plano-salon [data-obj^="mesa:"]')).toHaveCount(15);
   // Lugares de cada mesa, y además ninguna mesa encima de otra ni de la pista.
   const choques = await page.evaluate(() => {
     const cajas = [...document.querySelectorAll('.plano-salon [data-obj]')].map((g) => g.getBoundingClientRect());
@@ -134,14 +157,8 @@ test('en el plano, los lugares de una mesa grande no se empalman', async ({ page
   expect(choques).toBe(0);
 });
 
-test('el plano del salón se edita, se acerca y se guarda', async ({ page }) => {
-  await entrarAlPanel(page);
-  await page.evaluate(async () => {
-    const d = await import('/src/data/index.js');
-    const ev = await d.getEvento('iris-alex');
-    await d.crearFamilia(ev.id, { nombre: 'Familia Plano', pasesAsignados: 2 });
-    await d.crearMesa(ev.id, { nombre: 'Mesa 1', capacidad: 8 });
-  });
+test('plano del salón (demo): se edita, se acerca y se guarda', async ({ page }) => {
+  await entrarAlDemo(page);
   await page.goto('/panel/app.html#mesas');
   const plano = page.locator('.plano-salon');
   await expect(plano.locator('[data-obj="el:pista"]')).toBeVisible();
@@ -154,7 +171,7 @@ test('el plano del salón se edita, se acerca y se guarda', async ({ page }) => 
 
   // Editar: la mesa pasa a rectangular y se agrega una mesa de postres extra.
   await plano.getByRole('button', { name: 'Editar plano' }).click();
-  await plano.locator('[data-obj^="mesa:"]').click();
+  await plano.locator('[data-obj^="mesa:"]').first().click();
   await plano.getByRole('button', { name: 'Rectangular' }).click();
   await plano.getByRole('button', { name: 'Listo' }).click();
   await plano.getByLabel('Agregar al plano').selectOption('cabina');
@@ -163,7 +180,7 @@ test('el plano del salón se edita, se acerca y se guarda', async ({ page }) => 
 
   const guardado = await page.evaluate(async () => {
     const d = await import('/src/data/index.js');
-    const ev = await d.getEvento('iris-alex');
+    const ev = await d.getEvento('mariana-diego');
     return { forma: Object.values(ev.plano.mesas)[0].forma, cabina: ev.plano.elementos.find((e) => e.tipo === 'cabina') };
   });
   expect(guardado.forma).toBe('rectangular');
@@ -172,7 +189,7 @@ test('el plano del salón se edita, se acerca y se guarda', async ({ page }) => 
   // Acomodar: tocar la mesa abre su hoja para sentar a los invitados.
   await page.reload();
   await plano.getByRole('button', { name: 'Acomodar invitados' }).click();
-  await plano.locator('[data-obj^="mesa:"]').click();
-  await expect(page.locator('.bottom-sheet h2')).toHaveText('Mesa 1');
+  await plano.locator('[data-obj^="mesa:"]').nth(1).click();
+  await expect(page.locator('.bottom-sheet h2')).toHaveText('Mesa 2');
   await page.screenshot({ path: `${CAPTURAS}/escritorio-23-panel-plano.png` });
 });
