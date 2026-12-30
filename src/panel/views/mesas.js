@@ -1,10 +1,13 @@
 // Vista "Mesas" del panel (diseño de Claude Design, PanelMesas.jsx), por persona.
-// Totales, plano del salón (un círculo por persona) o lista por mesa, avisos
+// Totales, plano del salón (plano-salon.js: el salón visto desde arriba, con
+// pista, músicos y cada mesa con sus lugares) o lista por mesa, avisos
 // "Para revisar" y una hoja por mesa: ocupación, lugares, familias plegables
 // con sus personas, dividir familias y mover personas a otra mesa.
 // En escritorio es la misma columna con un ancho máximo.
 import { html, crudo } from '../../lib/dom.js';
 import { statCard, statusTag, segmented, abrirBottomSheet, abrirConfirmacion, toast, plural } from '../../lib/ui.js';
+import { completarPlano } from '../../lib/plano.js';
+import { crearPlanoSalon } from './plano-salon.js';
 
 const ESTADO_PERSONA = { confirmado: 'Confirmado', pendiente: 'Por confirmar', no: 'No asiste' };
 const TAG_PERSONA = { confirmado: 'confirmado', pendiente: 'pendiente', no: 'no' };
@@ -42,9 +45,13 @@ export async function montar(destino, ctx) {
   let sinMesa = []; // Personas que asisten (o siguen pendientes) sin mesa.
   // Hoja abierta: { mesaId ('' = sin mesa), cuerpo, cerrar, modo, abiertas }.
   let hoja = null;
+  let eventoActual = evento;
+  let planoActual = null; // evento.plano completo (con lugar para cada mesa).
+  let planoSalon = null;
 
   async function cargar() {
-    const [fams, ms] = await Promise.all([data.getFamilias(evento.id), data.getMesas(evento.id)]);
+    const [fams, ms, ev] = await Promise.all([data.getFamilias(evento.id), data.getMesas(evento.id), data.getEventoPorId(evento.id)]);
+    eventoActual = ev;
     familias = fams.map((f) => ({ ...f, status: estadoFamilia(f) }));
     gente = familias.flatMap(personasDe);
     mesas = ms.map((m) => {
@@ -58,6 +65,11 @@ export async function montar(destino, ctx) {
       };
     });
     sinMesa = gente.filter((p) => p.ocupa && !p.mesaId);
+    planoActual = completarPlano(ev.plano, mesas);
+    // Si ya tenían plano y hay mesas nuevas, su lugar se guarda.
+    if (ev.plano?.salon && Object.keys(planoActual.mesas).sort().join() !== Object.keys(ev.plano.mesas ?? {}).sort().join()) {
+      await data.guardarPlano(evento.id, planoActual);
+    }
   }
 
   const nombreMesa = (id) => mesas.find((m) => m.id === id)?.nombre ?? 'Sin mesa';
@@ -72,54 +84,53 @@ export async function montar(destino, ctx) {
 
   // --- Plano y lista ------------------------------------------------------------
 
-  function mesaMini(m, tam = 124) {
-    // Primero quienes ocupan lugar (confirmados y luego pendientes), después
-    // quienes no asisten pero siguen sentados; al final los lugares libres.
-    const asientos = [...m.sentadas].sort((a, b) => ordenEstado[a.estado] - ordenEstado[b.estado]);
-    const total = Math.max(m.capacidad, asientos.length);
-    // Con muchos lugares la mesa crece para que no se empalmen (cada lugar
-    // conserva su tamaño); pasando 300 px, los lugares se achican un poco.
-    let lado = tam * 0.165;
-    const separacion = 1.15;
-    tam = Math.max(tam, Math.min(300, Math.ceil((total * lado * separacion) / (2 * Math.PI * 0.4))));
-    const orbita = tam * 0.4;
-    lado = Math.max(12, Math.min(lado, (2 * Math.PI * orbita) / total / separacion));
-    const corto = textoCapacidad(m.ocupados, m.capacidad, { corto: true });
+  // Lugares de una mesa para el plano: primero quienes ocupan lugar
+  // (confirmados y luego pendientes), después quienes no asisten pero siguen
+  // sentados; al final los libres. Los de más (pasando la capacidad), en rojo.
+  function asientosDe(m) {
+    const sentadas = [...m.sentadas].sort((a, b) => ordenEstado[a.estado] - ordenEstado[b.estado]);
     let ocupando = 0;
-    const lugares = Array.from({ length: total }, (_, k) => {
-      const a = (k / total) * Math.PI * 2 - Math.PI / 2;
-      const left = (tam / 2 + Math.cos(a) * orbita - lado / 2).toFixed(1);
-      const top = (tam / 2 + Math.sin(a) * orbita - lado / 2).toFixed(1);
-      const p = asientos[k];
-      const estilo = `left:${left}px;top:${top}px`;
-      if (!p || (preferencias.soloConfirmados && p.estado !== 'confirmado')) {
-        return crudo(html`<span class="mesa-mini__lugar mesa-mini__lugar--libre" style="${estilo}"></span>`);
-      }
+    return sentadas.map((p) => {
+      if (preferencias.soloConfirmados && p.estado !== 'confirmado') return { clase: 'libre' };
       if (p.ocupa) ocupando += 1;
-      // Los lugares de más (pasando la capacidad) se ven en rojo.
       const clase = !p.ocupa ? 'no' : ocupando > m.capacidad ? 'exceso' : p.estado === 'confirmado' ? 'confirmado' : 'pendiente';
-      return crudo(html`<button class="mesa-mini__lugar mesa-mini__lugar--${clase}" type="button" style="${estilo}"
-        data-persona="${p.id}" aria-label="${p.nombre}, ${p.familia}, ${ESTADO_PERSONA[p.estado]}">${iniciales(p.nombre)}</button>`);
+      return { id: p.id, clase, texto: iniciales(p.nombre), aria: `${p.nombre}, ${p.familia}, ${ESTADO_PERSONA[p.estado]}` };
     });
-    return html`<div class="mesa-mini${tam > 124 ? ' mesa-mini--grande' : ''}" style="--tam:${tam}px;--lado:${lado.toFixed(1)}px">
-      ${lugares}
-      <button class="mesa-mini__centro mesa-mini__centro--${corto.estado}" type="button" data-mesa="${m.id}"
-        aria-label="${m.nombre}, ${m.ocupados} de ${m.capacidad} lugares. ${m.cap.texto}">
-        <span class="mesa-mini__nombre">${m.nombre}</span>
-        <span class="mesa-mini__cupo">${corto.texto}</span>
-      </button>
-    </div>`;
   }
 
   function plano() {
     const muestra = (texto, clase) => crudo(html`<span class="leyenda__item"><span class="leyenda__muestra mesa-mini__lugar--${clase}"></span>${texto}</span>`);
     return html`<div class="sheet plano">
       ${crudo(segmented('mostrar', [['todos', 'Todos'], ['conf', 'Solo confirmados']], preferencias.soloConfirmados ? 'conf' : 'todos', 'Qué lugares mostrar'))}
-      <div class="plano__novios t-meta">Mesa de los novios</div>
-      <div class="plano__mesas">${mesas.map((m) => crudo(mesaMini(m)))}</div>
+      <div data-plano-salon></div>
       <div class="leyenda">${muestra('Confirmado', 'confirmado')}${muestra('Por confirmar', 'pendiente')}${muestra('De más', 'exceso')}${muestra('No asiste', 'no')}${muestra('Libre', 'libre')}</div>
-      <p class="t-meta">Cada círculo es una persona, con sus iniciales. Toquen un círculo para ver quién es, o el centro de una mesa para acomodarla.</p>
     </div>`;
+  }
+
+  // Monta el plano del salón en su lugar (después de pintar la vista).
+  function montarPlano() {
+    planoSalon?.destruir();
+    planoSalon = null;
+    const lugar = contenedor.querySelector('[data-plano-salon]');
+    if (!lugar) return;
+    planoSalon = crearPlanoSalon({
+      evento: eventoActual,
+      plano: planoActual,
+      mesas: mesas.map((m) => ({ ...m, asientos: asientosDe(m) })),
+      alTocarMesa: abrirDetalle,
+      alTocarPersona: verPersona,
+      alAgregarMesa: agregarMesa,
+      alGuardar: async (nuevo) => {
+        planoActual = nuevo;
+        try {
+          await data.guardarPlano(evento.id, nuevo);
+        } catch (err) {
+          if (!err.codigo) throw err;
+          toast(err.message);
+        }
+      },
+    });
+    lugar.replaceWith(planoSalon.el);
   }
 
   // Línea de capacidad con su color (exceso en rojo, completa en verde discreto).
@@ -174,6 +185,8 @@ export async function montar(destino, ctx) {
   }
 
   function pintar() {
+    planoSalon?.destruir();
+    planoSalon = null;
     if (!familias.length) {
       contenedor.innerHTML = html`<div class="sheet mesas__vacio">
         <h2 class="t-h2">Primero, su lista</h2>
@@ -195,6 +208,7 @@ export async function montar(destino, ctx) {
       <h2 class="t-h2">Para revisar</h2>
       ${crudo(avisos())}
       <button class="btn btn--secondary btn--full" type="button" data-agregar-mesa>Agregar mesa</button>`;
+    montarPlano();
   }
 
   // --- Hoja de una mesa ---------------------------------------------------------
@@ -478,7 +492,7 @@ export async function montar(destino, ctx) {
 
   contenedor.addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || b.closest('.plano-salon')) return;
     if (b.dataset.valor) {
       const grupo = b.closest('[data-segmented]').dataset.segmented;
       if (grupo === 'vista') preferencias.vista = b.dataset.valor;

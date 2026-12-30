@@ -106,6 +106,11 @@ publica.
   `aplicarTemaPanel` → variables `--pn-*`); sin paleta propia queda la marca. Sus ajustes
   siguen `evento.secciones`: sin `regalos` no hay mesa de regalos; frase, vestimenta y
   canción se editan en "Datos de su invitación" solo si la invitación las tiene.
+- **Plano del salón** (vista Mesas del panel): el salón visto desde arriba con pista, músicos,
+  mesa de novios, regalos, postres… y cada mesa (redonda, cuadrada o rectangular) con sus lugares;
+  zoom, pellizco y "Ajustar". Se guarda en `evento.plano` (en cm; `src/lib/plano.js` y
+  `src/panel/views/plano-salon.js`). Sin plano guardado se arma uno inicial que no se guarda
+  hasta que lo editan.
 - Textos en español de México.
 - **Cada evento arma su invitación desde `evento.json`:** `secciones` (cuáles y en qué
   orden), `tema` (colores, fuentes, `variables` → `--ev-*`, `portada: "hoja"`, `frase: "cita"`, `vestimenta: "sombrero"`, `fondo: "sombras"` o `"destellos"`, `sede: "lugar-primero"` o `"compacta"`, `apertura: "puertas"`, `programa: "zigzag"` con `itinerario[].icono`), `fotos` (portada,
