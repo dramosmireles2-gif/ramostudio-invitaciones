@@ -1,42 +1,104 @@
 /* Plano del salón (panel, vista Mesas): src/panel/views/plano-salon.js.
    Colores del panel (--pn-*), que salen de la paleta de cada invitación. */
 
-.plano-salon { display: flex; flex-direction: column; gap: 12px; }
+.plano-salon { display: flex; flex-direction: column; }
 .plano-salon__marco {
-  position: relative; height: min(64svh, 620px); min-height: 320px; border-radius: 12px; overflow: hidden;
+  position: relative; height: min(58svh, 600px); min-height: 340px; border-radius: 12px; overflow: hidden;
   background: var(--pn-hundido); border: 1px solid var(--rule-color, var(--pn-acento));
 }
 .plano-salon__svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .plano-salon__svg:active { cursor: grabbing; }
 .plano-salon--editando .ps-obj { cursor: move; }
 
-.plano-salon__zoom { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
-.plano-salon__boton {
-  min-width: 40px; height: 40px; padding: 0 10px; border-radius: 20px; cursor: pointer;
+/* Controles flotantes dentro del plano. Sus contenedores dejan pasar los toques al plano. */
+.ps-arriba, .ps-zoom, .ps-abajo { position: absolute; pointer-events: none; }
+.ps-arriba > *, .ps-zoom > *, .ps-abajo > * { pointer-events: auto; }
+.ps-arriba { top: 10px; left: 10px; right: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ps-ayuda {
+  margin: 0; padding: 8px 12px; border-radius: 10px; max-width: 30ch; pointer-events: none !important;
+  background: color-mix(in srgb, var(--pn-papel) 92%, transparent); color: var(--pn-tinta);
+  font-family: var(--font-sans); font-size: 13px; line-height: 1.35; box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+.ps-arriba__botones { display: flex; gap: 8px; }
+.ps-solo-editando { display: none; }
+.plano-salon--editando .ps-solo-editando { display: inline-flex; }
+.ps-guia { gap: 14px; }
+.ps-guia__pasos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.ps-guia__paso { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-family: var(--font-sans); font-size: 14px; line-height: 1.4; }
+.ps-guia__num {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--pn-acento-velo); color: var(--pn-tinta); font-weight: var(--fw-semibold); font-size: 13px;
+}
+.ps-guia .ps-pastilla { align-self: stretch; justify-content: center; }
+.ps-zoom { right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
+.ps-abajo { left: 10px; right: 10px; bottom: 10px; display: flex; justify-content: center; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+
+.ps-icono {
+  width: 44px; height: 44px; flex: none; border-radius: 50%; padding: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--pn-papel); color: var(--pn-tinta); border: 1px solid var(--rule-color, var(--pn-acento));
-  font-family: var(--font-sans); font-size: 20px; line-height: 1;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  background: var(--pn-papel); color: var(--pn-tinta); border: 1px solid color-mix(in srgb, var(--pn-tinta) 20%, transparent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
 }
-.plano-salon__boton--texto { font-size: 11px; font-weight: var(--fw-semibold); letter-spacing: .06em; text-transform: uppercase; }
-.plano-salon__medida {
-  position: absolute; left: 10px; bottom: 8px; margin: 0; padding: 4px 8px; border-radius: 6px;
-  background: color-mix(in srgb, var(--pn-papel) 85%, transparent); color: var(--pn-texto);
-  font-family: var(--font-sans); font-size: 11px; pointer-events: none;
-}
+.ps-icono--chico { width: 40px; height: 40px; box-shadow: none; }
+.ps-icono__svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-.plano-salon__panel { display: flex; flex-direction: column; gap: 12px; padding: 0 2px; }
-.plano-salon__titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.plano-salon__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-.plano-salon__fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.plano-salon__valor { min-width: 64px; text-align: center; font-family: var(--font-sans); font-variant-numeric: tabular-nums; color: var(--pn-tinta); }
-
-/* "Ampliar": el plano llena la pantalla (debajo de las hojas, que van en z-index 30). */
-.plano-salon--completo {
-  position: fixed; inset: 0; z-index: 25; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-  background: var(--pn-fondo); overflow-y: auto;
+.ps-pastilla {
+  min-height: 48px; padding: 0 20px; border-radius: 24px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--pn-papel); color: var(--pn-tinta); border: 1px solid color-mix(in srgb, var(--pn-tinta) 25%, transparent);
+  font-family: var(--font-sans); font-size: 15px; font-weight: var(--fw-semibold);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .16);
 }
-.plano-salon--completo .plano-salon__marco { height: 70svh; flex: none; }
+.ps-pastilla--principal { background: var(--pn-activo); color: var(--pn-sobre-activo); border-color: var(--pn-activo); }
+.ps-tarjeta .ps-pastilla { min-height: 44px; padding: 0 16px; font-size: 14px; box-shadow: none; }
+
+/* Tarjeta de lo elegido, abajo del plano. */
+.ps-tarjeta {
+  width: 100%; max-width: 440px; max-height: 60%; overflow-y: auto; padding: 12px 14px 14px; border-radius: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--pn-papel); color: var(--pn-tinta); box-shadow: 0 4px 18px rgba(0, 0, 0, .22);
+}
+.ps-abajo:has(.ps-tarjeta) { max-height: 62%; }
+.ps-tarjeta__cabeza { display: flex; align-items: center; gap: 10px; }
+.ps-tarjeta__titulo { font-family: var(--font-serif); font-size: 20px; line-height: 1.2; }
+.ps-tarjeta__detalle { flex: 1; font-family: var(--font-sans); font-size: 13px; color: var(--pn-texto); }
+.ps-tarjeta__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps-formas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ps-forma {
+  min-height: 64px; border-radius: 10px; cursor: pointer; padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: transparent; color: var(--pn-tinta); border: 1px solid color-mix(in srgb, var(--pn-tinta) 25%, transparent);
+  font-family: var(--font-sans); font-size: 12px;
+}
+.ps-forma[aria-pressed="true"] { background: var(--pn-activo); color: var(--pn-sobre-activo); border-color: var(--pn-activo); }
+.ps-medida { display: grid; grid-template-columns: 1fr auto 72px auto; align-items: center; gap: 8px; }
+.ps-medida__titulo { font-family: var(--font-sans); font-size: 12px; font-weight: var(--fw-semibold); letter-spacing: .08em; text-transform: uppercase; color: var(--pn-texto); }
+.ps-medida__valor { text-align: center; font-family: var(--font-sans); font-size: 16px; font-variant-numeric: tabular-nums; }
+
+/* Hoja "Agregar al plano". */
+.ps-agregar { display: flex; flex-direction: column; gap: 14px; }
+.ps-agregar__lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ps-agregar__opcion {
+  min-height: 52px; padding: 8px 12px; border-radius: 10px; cursor: pointer; text-align: left;
+  background: var(--pn-papel); color: var(--pn-tinta); border: 1px solid color-mix(in srgb, var(--pn-tinta) 22%, transparent);
+  font-family: var(--font-sans); font-size: 14px; font-weight: var(--fw-semibold);
+}
+.ps-agregar__titulo { margin: 6px 0 0; }
+
+/* Leyenda y filtro debajo del plano (vista Mesas). */
+.plano--salon { gap: 14px; }
+.filtro-conf {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px;
+  background: none; border: 0; cursor: pointer; color: var(--pn-tinta); font-family: var(--font-sans); font-size: var(--fs-small);
+}
+.filtro-conf__caja { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--pn-texto); flex: none; }
+.filtro-conf[aria-pressed="true"] .filtro-conf__caja { background: var(--pn-activo); border-color: var(--pn-activo); box-shadow: inset 0 0 0 3px var(--pn-papel); }
+
+/* Pantalla completa (al editar en el celular o con su botón), debajo de las hojas (30). */
+.plano-salon--completo { position: fixed; inset: 0; z-index: 25; background: var(--pn-fondo); }
+.plano-salon--completo .plano-salon__marco { height: 100%; min-height: 0; border-radius: 0; border: 0; }
+.plano-salon--completo .ps-arriba { top: calc(10px + env(safe-area-inset-top, 0px)); }
+.plano-salon--completo .ps-abajo { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
 :root.plano-completo { overflow: hidden; }
 
 /* --- Dibujo (SVG, en centímetros) --- */
