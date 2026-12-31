@@ -1,0 +1,76 @@
+{
+  "bar": {
+    "original": "bar.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 853
+      },
+      {
+        "width": 960,
+        "height": 1280
+      }
+    ]
+  },
+  "catrina": {
+    "original": "catrina.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 780
+      },
+      {
+        "width": 960,
+        "height": 1170
+      }
+    ]
+  },
+  "cempasuchil": {
+    "original": "cempasuchil.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 780
+      },
+      {
+        "width": 960,
+        "height": 1170
+      }
+    ]
+  },
+  "jovenes": {
+    "original": "jovenes.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 849
+      },
+      {
+        "width": 965,
+        "height": 1280
+      }
+    ]
+  },
+  "playa": {
+    "original": "playa.jpg",
+    "tamanos": [
+      {
+        "width": 590,
+        "height": 1092
+      }
+    ]
+  },
+  "sofa": {
+    "original": "sofa.jpg",
+    "tamanos": [
+      {
+        "width": 640,
+        "height": 480
+      },
+      {
+        "width": 1280,
+        "height": 960
+      }
+    ]
+  }
+}
