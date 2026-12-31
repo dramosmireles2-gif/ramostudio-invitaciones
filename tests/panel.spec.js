@@ -124,3 +124,72 @@ test('en el plano, los lugares de una mesa grande no se empalman', async ({ page
   }, 0));
   expect(choques).toBe(0);
 });
+
+// Demo (Mariana & Diego): entra directo, sin login.
+async function entrarAlDemo(page) {
+  await page.goto('/panel/');
+  await page.waitForURL('**/panel/app.html**');
+  await page.goto('/panel/app.html#mesas');
+}
+
+test('plano del salón (demo): lugares sin encimarse y mesas sin chocar', async ({ page }) => {
+  await entrarAlDemo(page);
+  await page.evaluate(async () => {
+    const d = await import('/src/data/index.js');
+    const ev = await d.getEvento('mariana-diego');
+    for (const capacidad of [10, 20, 30]) await d.crearMesa(ev.id, { nombre: `Mesa de ${capacidad}`, capacidad });
+  });
+  await page.reload();
+  await expect(page.locator('.plano-salon [data-obj^="mesa:"]')).toHaveCount(15);
+  // Lugares de cada mesa, y además ninguna mesa encima de otra ni de la pista.
+  const choques = await page.evaluate(() => {
+    const cajas = [...document.querySelectorAll('.plano-salon [data-obj]')].map((g) => g.getBoundingClientRect());
+    let n = 0;
+    for (const mesa of document.querySelectorAll('.plano-salon [data-obj^="mesa:"]')) {
+      const r = [...mesa.querySelectorAll('.ps-lugar')].map((e) => e.getBoundingClientRect());
+      n += r.filter((a, i) => { const b = r[(i + 1) % r.length]; return Math.hypot(a.x - b.x, a.y - b.y) < a.width * 0.95; }).length;
+    }
+    cajas.forEach((a, i) => cajas.slice(i + 1).forEach((b) => {
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) n += 1;
+    }));
+    return n;
+  });
+  expect(choques).toBe(0);
+});
+
+test('plano del salón (demo): se edita, se acerca y se guarda', async ({ page }) => {
+  await entrarAlDemo(page);
+  await page.goto('/panel/app.html#mesas');
+  const plano = page.locator('.plano-salon');
+  await expect(plano.locator('[data-obj="el:pista"]')).toBeVisible();
+  const vista = () => plano.locator('svg').getAttribute('viewBox');
+  const antes = await vista();
+  await plano.getByRole('button', { name: 'Acercar' }).click();
+  expect(await vista()).not.toBe(antes);
+  await plano.getByRole('button', { name: 'Ajustar' }).click();
+  expect(await vista()).toBe(antes);
+
+  // Editar: la mesa pasa a rectangular y se agrega una mesa de postres extra.
+  await plano.getByRole('button', { name: 'Editar plano' }).click();
+  await plano.locator('[data-obj^="mesa:"]').first().click();
+  await plano.getByRole('button', { name: 'Rectangular' }).click();
+  await plano.getByRole('button', { name: 'Listo' }).click();
+  await plano.getByLabel('Agregar al plano').selectOption('cabina');
+  await expect(plano.locator('.plano-salon__titulo')).toContainText('Cabina de fotos');
+  await plano.getByRole('button', { name: 'Más ancho' }).click();
+
+  const guardado = await page.evaluate(async () => {
+    const d = await import('/src/data/index.js');
+    const ev = await d.getEvento('mariana-diego');
+    return { forma: Object.values(ev.plano.mesas)[0].forma, cabina: ev.plano.elementos.find((e) => e.tipo === 'cabina') };
+  });
+  expect(guardado.forma).toBe('rectangular');
+  expect(guardado.cabina.ancho).toBe(300);
+
+  // Acomodar: tocar la mesa abre su hoja para sentar a los invitados.
+  await page.reload();
+  await plano.getByRole('button', { name: 'Acomodar invitados' }).click();
+  await plano.locator('[data-obj^="mesa:"]').nth(1).click();
+  await expect(page.locator('.bottom-sheet h2')).toHaveText('Mesa 2');
+  await page.screenshot({ path: `${CAPTURAS}/escritorio-23-panel-plano.png` });
+});

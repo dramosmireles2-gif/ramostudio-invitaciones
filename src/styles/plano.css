@@ -1,0 +1,85 @@
+/* Plano del salón (panel, vista Mesas): src/panel/views/plano-salon.js.
+   Colores del panel (--pn-*), que salen de la paleta de cada invitación. */
+
+.plano-salon { display: flex; flex-direction: column; gap: 12px; }
+.plano-salon__marco {
+  position: relative; height: min(64svh, 620px); min-height: 320px; border-radius: 12px; overflow: hidden;
+  background: var(--pn-hundido); border: 1px solid var(--rule-color, var(--pn-acento));
+}
+.plano-salon__svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.plano-salon__svg:active { cursor: grabbing; }
+.plano-salon--editando .ps-obj { cursor: move; }
+
+.plano-salon__zoom { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.plano-salon__boton {
+  min-width: 40px; height: 40px; padding: 0 10px; border-radius: 20px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--pn-papel); color: var(--pn-tinta); border: 1px solid var(--rule-color, var(--pn-acento));
+  font-family: var(--font-sans); font-size: 20px; line-height: 1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+.plano-salon__boton--texto { font-size: 11px; font-weight: var(--fw-semibold); letter-spacing: .06em; text-transform: uppercase; }
+.plano-salon__medida {
+  position: absolute; left: 10px; bottom: 8px; margin: 0; padding: 4px 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--pn-papel) 85%, transparent); color: var(--pn-texto);
+  font-family: var(--font-sans); font-size: 11px; pointer-events: none;
+}
+
+.plano-salon__panel { display: flex; flex-direction: column; gap: 12px; padding: 0 2px; }
+.plano-salon__titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.plano-salon__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.plano-salon__fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.plano-salon__valor { min-width: 64px; text-align: center; font-family: var(--font-sans); font-variant-numeric: tabular-nums; color: var(--pn-tinta); }
+
+/* "Ampliar": el plano llena la pantalla (debajo de las hojas, que van en z-index 30). */
+.plano-salon--completo {
+  position: fixed; inset: 0; z-index: 25; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--pn-fondo); overflow-y: auto;
+}
+.plano-salon--completo .plano-salon__marco { height: 70svh; flex: none; }
+:root.plano-completo { overflow: hidden; }
+
+/* --- Dibujo (SVG, en centímetros) --- */
+.ps-suelo { fill: var(--pn-papel); }
+.ps-reticula { fill: none; stroke: color-mix(in srgb, var(--pn-texto) 12%, transparent); stroke-width: 1.5; }
+.ps-muro { fill: none; stroke: var(--pn-tinta); stroke-width: 10; }
+
+.ps-mesa { fill: var(--pn-fondo); stroke: var(--rule-color, var(--pn-acento)); stroke-width: 3; }
+.ps-mesa--exceso { stroke: var(--pn-no); stroke-width: 6; }
+.ps-mesa__nombre { fill: var(--pn-tinta); font-family: var(--font-serif); }
+.ps-mesa__cupo { fill: var(--pn-texto); font-family: var(--font-sans); }
+.ps-mesa__cupo--exceso { fill: var(--pn-no); font-weight: var(--fw-semibold); }
+.ps-mesa__cupo--completa { fill: var(--pn-si); }
+
+.ps-lugar { stroke-width: 2; }
+.ps-lugar--confirmado { fill: var(--pn-activo); stroke: var(--pn-activo); }
+.ps-lugar--pendiente { fill: var(--pn-papel); stroke: var(--pn-texto); }
+.ps-lugar--exceso { fill: var(--pn-no); stroke: var(--pn-no); }
+.ps-lugar--no { fill: transparent; stroke: var(--pn-no); stroke-dasharray: 6 4; }
+.ps-lugar--libre { fill: transparent; stroke: color-mix(in srgb, var(--pn-texto) 45%, transparent); stroke-dasharray: 6 4; }
+.ps-lugar--novios { fill: var(--pn-acento); stroke: var(--pn-acento); }
+.ps-lugar__texto { font-family: var(--font-sans); font-weight: var(--fw-semibold); pointer-events: none; }
+.ps-lugar__texto--confirmado { fill: var(--pn-sobre-activo); }
+.ps-lugar__texto--pendiente { fill: var(--pn-texto); }
+.ps-lugar__texto--exceso { fill: var(--pn-sobre-banda); }
+.ps-lugar__texto--no { fill: var(--pn-no); }
+.ps-lugar__texto--novios { fill: var(--pn-papel); font-family: var(--font-serif); }
+.ps-lugar-g { cursor: pointer; }
+.ps-lugar-g:focus-visible .ps-lugar, .ps-obj:focus-visible .ps-mesa { stroke: var(--pn-tinta); stroke-width: 6; }
+.ps-lugar-g, .ps-obj { outline: none; }
+
+.ps-el { fill: var(--pn-acento-velo); stroke: var(--rule-color, var(--pn-acento)); stroke-width: 3; }
+.ps-el--pista { fill: none; stroke: var(--pn-acento); stroke-width: 6; }
+.ps-el--musicos, .ps-el--dj { fill: color-mix(in srgb, var(--pn-tinta) 14%, var(--pn-papel)); }
+.ps-el--entrada { fill: var(--pn-tinta); stroke: none; }
+.ps-el--entrada + .ps-el__nombre { fill: var(--pn-papel); }
+.ps-el--novios { fill: var(--pn-fondo); stroke: var(--pn-acento); stroke-width: 5; }
+.ps-el__borde { fill: none; stroke: color-mix(in srgb, var(--pn-tinta) 30%, transparent); stroke-width: 2; stroke-dasharray: 10 8; }
+.ps-el__nombre { fill: var(--pn-tinta); font-family: var(--font-sans); font-weight: var(--fw-semibold); letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
+.ps-el__nombre--chico { fill: var(--pn-texto); }
+.ps-parquet__fondo { fill: color-mix(in srgb, var(--pn-acento) 26%, var(--pn-papel)); }
+.ps-parquet__linea { fill: none; stroke: color-mix(in srgb, var(--pn-acento) 55%, var(--pn-papel)); stroke-width: 2; }
+.ps-pista__mono { fill: color-mix(in srgb, var(--pn-tinta) 70%, transparent); font-family: var(--font-script, var(--font-serif)); pointer-events: none; }
+
+.ps-marca { fill: none; stroke: var(--pn-activo); stroke-width: 5; stroke-dasharray: 16 10; }
+.ps-obj--arrastrando { opacity: .85; }
