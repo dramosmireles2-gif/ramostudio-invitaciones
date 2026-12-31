@@ -23,6 +23,13 @@ const SUPABASE = `
   grant usage on schema public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;
+  -- Storage (lo mínimo): buckets y objetos con RLS, como en Supabase.
+  create schema storage;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+  alter table storage.objects enable row level security;
+  grant usage on schema storage to anon, authenticated;
+  grant all on storage.objects to anon, authenticated;
 `;
 
 const familia = (id, eventoId, codigo, pases, extra = {}) => ({
@@ -47,6 +54,10 @@ async function nuevaBase() {
   await db.exec(`
     insert into public.eventos (id, slug) values ('evt_a', 'boda-a'), ('evt_b', 'boda-b');
     insert into public.evento_admins (evento_id, correo) values ('evt_a', 'pareja@a.mx');
+    -- Solo boda-a tiene álbum (Premium), con su clave y una mesa.
+    update public.eventos set album_clave = 'K7XPQ2MZRT' where id = 'evt_a';
+    insert into public.mesas (id, evento_id, datos) values ('mesa_a1', 'evt_a', '{"id": "mesa_a1", "nombre": "Mesa 1"}'),
+      ('mesa_b1', 'evt_b', '{"id": "mesa_b1", "nombre": "Mesa 1"}');
   `);
   for (const f of [A1, A2, B1]) {
     await db.query('insert into public.familias (id, evento_id, codigo, datos) values ($1, $2, $3, $4)', [f.id, f.eventoId, f.codigo, f]);
@@ -140,4 +151,69 @@ test('pasado el cierre de su boda, una familia ya no confirma ni cambia su respu
   await guardar(db, 'boda-a', 'ABCDEF', { ...confirmar(A1, 2), abrioFecha: '2027-01-25T00:00:00Z' });
   // Las bodas sin cierre siguen igual.
   await guardar(db, 'boda-b', 'PQRSTU', confirmar(B1, 3));
+});
+
+// ---------------------------------------------------------------------------
+// Álbum con retos (Premium): fotos por mesa con la clave del QR.
+// ---------------------------------------------------------------------------
+
+const CLAVE = 'K7XPQ2MZRT';
+const foto = (id, extra = {}) => ({
+  id, eventoId: 'evt_a', mesaId: 'mesa_a1', retoId: 'novios', autor: 'Sofía',
+  fecha: '2027-01-01T00:00:00.000Z', ruta: `evt_a/${CLAVE}/${id}.jpg`, ...extra,
+});
+const registrar = (db, slug, clave, datos) =>
+  db.query('select public.invitado_foto_album($1, $2, $3)', [slug, clave, datos]);
+const subirArchivo = (db, nombre) =>
+  db.query("insert into storage.objects (bucket_id, name) values ('album', $1)", [nombre]);
+
+test('sin la clave del QR no se ven ni se registran fotos del álbum', async () => {
+  const db = await nuevaBase();
+  await comoInvitado(db);
+  const album = async (slug, clave) => (await db.query('select public.album_publico($1, $2) as a', [slug, clave])).rows[0].a;
+  expect(await album('boda-a', 'MALAMALAMA')).toBeNull();
+  expect(await album('boda-b', CLAVE)).toBeNull(); // boda-b no tiene álbum.
+  expect((await album('boda-a', CLAVE)).mesas).toEqual([{ id: 'mesa_a1', nombre: 'Mesa 1' }]);
+  await expect(registrar(db, 'boda-a', 'MALAMALAMA', foto('alb_prueba01'))).rejects.toThrow(/album_invalido/);
+  await registrar(db, 'boda-a', CLAVE, foto('alb_prueba01'));
+  expect((await album('boda-a', CLAVE)).fotos.map((f) => f.id)).toEqual(['alb_prueba01']);
+});
+
+test('una foto no se puede registrar en otra boda, otra mesa ni ya oculta', async () => {
+  const db = await nuevaBase();
+  await comoInvitado(db);
+  await expect(registrar(db, 'boda-a', CLAVE, foto('alb_prueba02', { eventoId: 'evt_b' }))).rejects.toThrow(/foto_invalida/);
+  await expect(registrar(db, 'boda-a', CLAVE, foto('alb_prueba03', { mesaId: 'mesa_b1' }))).rejects.toThrow(/foto_invalida/);
+  await expect(registrar(db, 'boda-a', CLAVE, foto('alb_prueba04', { oculta: true }))).rejects.toThrow(/foto_invalida/);
+  await expect(registrar(db, 'boda-a', CLAVE, foto('alb_prueba05', { ruta: 'evt_b/x/alb_prueba05.jpg' }))).rejects.toThrow(/foto_invalida/);
+  await expect(registrar(db, 'boda-a', CLAVE, foto('alb_prueba06', { familia: 'otro campo' }))).rejects.toThrow(/foto_invalida/);
+});
+
+test('los archivos del álbum solo se suben con la clave y nadie puede listar el bucket', async () => {
+  const db = await nuevaBase();
+  await comoInvitado(db);
+  await subirArchivo(db, `evt_a/${CLAVE}/alb_prueba07.jpg`);
+  await subirArchivo(db, `evt_a/${CLAVE}/alb_prueba07-mini.jpg`);
+  for (const mala of [`evt_a/MALAMALAMA/alb_prueba08.jpg`, `evt_b/${CLAVE}/alb_prueba08.jpg`, `evt_a/${CLAVE}/otra/alb_prueba08.jpg`, `evt_a/${CLAVE}/x.png`]) {
+    await expect(subirArchivo(db, mala), mala).rejects.toThrow(/row-level security/);
+  }
+  // Un invitado no ve ningún objeto (ni con la clave): no hay cómo listar.
+  expect((await db.query("select count(*)::int as n from storage.objects")).rows[0].n).toBe(0);
+  // La pareja de boda-a ve las de su evento; la de otra boda, no.
+  await db.exec(`set role authenticated; set request.jwt.claims = '{"email": "pareja@a.mx"}';`);
+  expect((await db.query("select count(*)::int as n from storage.objects")).rows[0].n).toBe(2);
+  await db.exec(`set request.jwt.claims = '{"email": "otra@b.mx"}';`);
+  expect((await db.query("select count(*)::int as n from storage.objects")).rows[0].n).toBe(0);
+});
+
+test('la pareja oculta fotos de su álbum y el invitado ya no las ve', async () => {
+  const db = await nuevaBase();
+  await comoInvitado(db);
+  await registrar(db, 'boda-a', CLAVE, foto('alb_prueba09'));
+  await db.exec(`set role authenticated; set request.jwt.claims = '{"email": "pareja@a.mx"}';`);
+  await db.query("update public.fotos_album set datos = datos || '{\"oculta\": true}' where id = 'alb_prueba09'");
+  await comoInvitado(db);
+  const { rows } = await db.query('select public.album_publico($1, $2) as a', ['boda-a', CLAVE]);
+  expect(rows[0].a.fotos).toEqual([]);
+  expect((await db.query('select count(*)::int as n from public.fotos_album')).rows[0].n).toBe(0);
 });

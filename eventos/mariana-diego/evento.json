@@ -211,6 +211,7 @@
         "regalos",
         "mensajes",
         "galeria",
+        "album",
         "pie"
       ],
       "fraseSobres": "Lo más importante es que estén con nosotros. Si desean tener un detalle, el día de la boda habrá una caja para sobres en la recepción.",
@@ -219,6 +220,41 @@
         "modo": "panel",
         "respaldo": "whatsapp",
         "telefono": null
+      },
+      "album": {
+        "_nota": "Álbum con retos por mesa (paquete Premium). Cada mesa tiene su QR (/album/?e=<slug>&m=<mesa>): los invitados cumplen retos con fotos y suman puntos para su mesa; cada reto cuenta una vez por mesa. Las fotos de muestra son las de la sesión del demo (TODO-FOTO-REAL).",
+        "retos": [
+          {
+            "id": "novios",
+            "titulo": "Una selfie con los novios",
+            "puntos": 80
+          },
+          {
+            "id": "mesa",
+            "titulo": "Toda la mesa en una foto",
+            "puntos": 60
+          },
+          {
+            "id": "baile",
+            "titulo": "El mejor paso de baile",
+            "puntos": 80
+          },
+          {
+            "id": "brindis",
+            "titulo": "Un brindis con otra mesa",
+            "puntos": 50
+          },
+          {
+            "id": "elegante",
+            "titulo": "El más elegante de la mesa",
+            "puntos": 40
+          },
+          {
+            "id": "zapatos",
+            "titulo": "Los zapatos que ya no aguantaron",
+            "puntos": 60
+          }
+        ]
       }
     }
   ],
@@ -2217,6 +2253,80 @@
       "cuando": {
         "dias": 5,
         "hora": "09:53"
+      }
+    }
+  ],
+  "fotosAlbum": [
+    {
+      "id": "alb_01",
+      "eventoId": "evt_demo_md",
+      "mesaId": "mesa_07",
+      "retoId": "novios",
+      "autor": "Andrea",
+      "foto": "velo",
+      "cuando": {
+        "dias": 0,
+        "hora": "21:10"
+      }
+    },
+    {
+      "id": "alb_02",
+      "eventoId": "evt_demo_md",
+      "mesaId": "mesa_03",
+      "retoId": "novios",
+      "autor": "Tío Beto",
+      "foto": "abrazo",
+      "cuando": {
+        "dias": 0,
+        "hora": "21:24"
+      }
+    },
+    {
+      "id": "alb_03",
+      "eventoId": "evt_demo_md",
+      "mesaId": "mesa_05",
+      "retoId": "elegante",
+      "autor": "Karla",
+      "foto": "novio",
+      "cuando": {
+        "dias": 0,
+        "hora": "21:40"
+      }
+    },
+    {
+      "id": "alb_04",
+      "eventoId": "evt_demo_md",
+      "mesaId": "mesa_03",
+      "retoId": "brindis",
+      "autor": "Luis",
+      "foto": "luz",
+      "cuando": {
+        "dias": 0,
+        "hora": "22:05"
+      }
+    },
+    {
+      "id": "alb_05",
+      "eventoId": "evt_demo_md",
+      "mesaId": "mesa_07",
+      "retoId": "baile",
+      "autor": "Andrea",
+      "foto": "caminando",
+      "cuando": {
+        "dias": 0,
+        "hora": "22:31"
+      }
+    },
+    {
+      "id": "alb_06",
+      "eventoId": "evt_demo_md",
+      "mesaId": "mesa_12",
+      "retoId": null,
+      "autor": "Paty",
+      "foto": "atardecer",
+      "cuando": {
+        "dias": 0,
+        "hora": "22:48"
       }
     }
   ]

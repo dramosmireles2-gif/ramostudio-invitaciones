@@ -21,6 +21,7 @@ import * as actividad from './views/actividad.js';
 import * as datosEvento from './views/datos-evento.js';
 import * as exportar from './views/exportar.js';
 import * as mas from './views/mas.js';
+import * as album from './views/album.js';
 import { textos } from '../lib/textos.js';
 
 // pestaña = la pestaña que se marca como actual. El encabezado muestra el
@@ -35,6 +36,7 @@ const VISTAS = {
   regalos: { titulo: 'Mesa de regalos', pestana: 'mas', modulo: regalos },
   'datos-evento': { titulo: 'Datos de su invitación', pestana: 'mas', modulo: datosEvento },
   exportar: { titulo: 'Exportar lista a Excel', pestana: 'mas', modulo: exportar },
+  album: { titulo: 'Álbum con retos', pestana: 'mas', modulo: album },
 };
 const PESTANAS = [['resumen', 'Resumen'], ['invitados', 'Invitados'], ['mesas', 'Mesas'], ['mas', 'Más']];
 

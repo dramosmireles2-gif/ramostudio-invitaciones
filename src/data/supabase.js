@@ -163,3 +163,59 @@ export async function subir(eventoId, cambios, token) {
 // Lo que guarda un invitado (su respuesta, su apertura, sus mensajes).
 export const invitadoGuardar = (slug, codigo, familia, actividad, mensajes) =>
   rpc('invitado_guardar', { p_slug: slug, p_codigo: codigo, p_familia: familia, p_actividad: actividad, p_mensajes: mensajes });
+
+// ---------------------------------------------------------------------------
+// Álbum con retos (Premium): fotos en el bucket "album" de Storage
+// ---------------------------------------------------------------------------
+// Ruta de cada foto: <evento_id>/<clave del álbum>/<id>.jpg (y <id>-mini.jpg).
+// Se abren por su enlace público (nadie puede listar el bucket); se suben con
+// la clave del QR de la mesa. Ver supabase/migrations/20261230000000_album_retos.sql.
+const BUCKET_ALBUM = 'album';
+const rutaUrl = (ruta) => ruta.split('/').map(encodeURIComponent).join('/');
+
+export const urlFotoAlbum = (ruta) => `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_ALBUM}/${rutaUrl(ruta)}`;
+
+export async function subirArchivoAlbum(ruta, blob, token = null) {
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET_ALBUM}/${rutaUrl(ruta)}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        'Content-Type': 'image/jpeg',
+        'Cache-Control': 'max-age=31536000',
+        'x-upsert': 'false',
+      },
+      body: blob,
+    });
+  } catch {
+    throw new ErrorRemoto('sin_conexion', 0, null);
+  }
+  if (!r.ok) {
+    const cuerpo = await r.json().catch(() => null);
+    throw new ErrorRemoto(cuerpo?.message || r.statusText, r.status, cuerpo);
+  }
+}
+
+// Para el invitado con la clave: { mesas: [{ id, nombre }], fotos: [...] } o null.
+export const albumPublico = (slug, clave) => rpc('album_publico', { p_slug: slug, p_clave: clave });
+
+export const invitadoFotoAlbum = (slug, clave, foto, token = null) =>
+  rpc('invitado_foto_album', { p_slug: slug, p_clave: clave, p_foto: foto }, token);
+
+// Para la pareja: la clave de su álbum (null si aún no está activo) y sus fotos.
+export async function claveAlbum(eventoId, token) {
+  const filas = await pedir(`/rest/v1/eventos?id=eq.${encodeURIComponent(eventoId)}&select=album_clave`, { token });
+  return filas[0]?.album_clave ?? null;
+}
+
+export async function fotosAlbumPareja(eventoId, token) {
+  const filas = await pedir(`/rest/v1/fotos_album?evento_id=eq.${encodeURIComponent(eventoId)}&select=datos`, { token });
+  return filas.map((f) => f.datos);
+}
+
+export const guardarFotoAlbum = (foto, token) =>
+  pedir(`/rest/v1/fotos_album?id=eq.${encodeURIComponent(foto.id)}`, {
+    metodo: 'PATCH', cuerpo: { datos: foto, actualizado: new Date().toISOString() }, token,
+  });

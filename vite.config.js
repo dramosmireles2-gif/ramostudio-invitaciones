@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => {
             aviso: pagina('aviso-de-privacidad/index.html'),
           }),
           invitacion: pagina('invitacion/index.html'),
+          album: pagina('album/index.html'),
           login: pagina('panel/index.html'),
           panel: pagina('panel/app.html'),
         },

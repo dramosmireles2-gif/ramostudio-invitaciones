@@ -16,6 +16,7 @@ export async function montar(destino, { evento, data, demo }) {
     tiene('cancion') && 'canción',
   ].filter(Boolean);
   const opciones = [
+    evento.album?.retos?.length && ['album', 'Álbum con retos', 'Las fotos de cada mesa y sus códigos QR'],
     tiene('mensajes') && ['mensajes', 'Mensajes de sus invitados', mensajes.length ? plural(mensajes.length, 'mensaje', 'mensajes') : 'Aún no hay mensajes'],
     ['actividad', 'Actividad reciente', familias.length ? 'Quién abrió y quién confirmó' : 'Aquí verán quién abre su invitación'],
     tiene('regalos') && ['regalos', 'Mesa de regalos', 'Tiendas y cuentas en su invitación'],
