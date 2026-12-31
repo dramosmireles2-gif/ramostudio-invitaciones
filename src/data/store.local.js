@@ -1118,7 +1118,7 @@ export async function getAlbum(eventoId, { conOcultas = false, clave = null } = 
       puntos: suyas.reduce((a, f) => a + (puntos.get(f.id) ?? 0), 0),
       retos: [...new Set(suyas.filter((f) => puntos.get(f.id) > 0).map((f) => f.retoId))],
     };
-  }).filter((m) => m.fotos).sort((a, b) => b.puntos - a.puntos || ordenMesas(a, b));
+  }).filter((m) => m.fotos).sort((a, b) => b.puntos - a.puntos || a.mesa.localeCompare(b.mesa, 'es-MX', { numeric: true }));
   return {
     acceso: leido.acceso, clave: leido.clave, retos: copia(e.album.retos),
     mesas: [...leido.mesas].sort(ordenMesas), fotos, marcador,

@@ -32,6 +32,17 @@ test('el invitado cumple un reto y su mesa suma los puntos una vez', async ({ pa
   await expect(page.locator('.album__puntos-num')).toHaveText('220');
 });
 
+test('dos mesas empatadas en puntos no rompen el álbum', async ({ page }) => {
+  // Mesa 7 trae 160 puntos en el demo; Mesa 1 la empata con dos retos de 80.
+  await page.goto('/album/?e=mariana-diego&m=mesa_01');
+  for (const [reto, puntos] of [['novios', '80'], ['baile', '160']]) {
+    await page.locator(`input[data-reto="${reto}"]`).setInputFiles(FOTO);
+    await page.getByRole('button', { name: 'Subir al álbum' }).click();
+    await expect(page.locator('.album__puntos-num')).toHaveText(puntos);
+  }
+  await expect(page.locator('.album__aviso')).toHaveText('¡+80 puntos para la Mesa 1! Ya van 160 puntos.');
+});
+
 test('sin QR, el invitado elige su mesa y se recuerda', async ({ page }) => {
   await page.goto('/album/?e=mariana-diego');
   await page.getByRole('button', { name: 'Mesa 4', exact: true }).click();
