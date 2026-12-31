@@ -1,0 +1,192 @@
+{
+  "_nota": "EVENTO REAL, BASE EN PROCESO. Boda de Martín Bello Nájera y Patricia Santillán Ramírez (así los escribió la clienta, en ese orden), sábado 13 de marzo de 2027, plan Completa ($1,200; anticipo de $600 el 31/12/2026, Mercado Pago). Lugar: Jardín de Fiestas Equus, Av. Sur 8 171, Agrícola Oriental, Iztacalco, 08500 CDMX. ~200 invitados. Canción: «Que bonito amor» (mp3 propio de la pareja, falta recibirlo; va en musica/, que no se sube). PENDIENTES (no inventar): hora, si la ceremonia es en el mismo jardín, itinerario, vestimenta, mesa de regalos, paleta y fotos. SUPUESTO: 6:00 p. m. solo para la cuenta regresiva (no se muestra). Sin invitados en el repo: los captura la pareja desde el panel.",
+  "eventos": [
+    {
+      "id": "evt_martin_patricia",
+      "slug": "martin-patricia",
+      "tipo": "boda",
+      "anfitriones": [
+        "Martín",
+        "Patricia"
+      ],
+      "titulo": "Martín & Patricia",
+      "fecha": "2027-03-14T00:00:00.000Z",
+      "hora": null,
+      "zonaHoraria": "America/Mexico_City",
+      "ciudad": "Ciudad de México",
+      "fechaLimiteRsvpDiasAntes": 14,
+      "textos": {
+        "portadaBoton": "Confirmar asistencia"
+      },
+      "og": {
+        "titulo": "Boda de Martín & Patricia",
+        "descripcion": "Sábado 13 de marzo de 2027 · Jardín de Fiestas Equus, CDMX. Abre tu invitación y confirma tu asistencia."
+      },
+      "sedes": [
+        {
+          "id": "recepcion",
+          "tipo": "Lugar",
+          "nombre": "Jardín de Fiestas Equus",
+          "direccion": "Av. Sur 8 171, Agrícola Oriental, Iztacalco, 08500 Ciudad de México, CDMX",
+          "hora": null,
+          "mapaUrl": "https://www.google.com/maps/search/?api=1&query=Jard%C3%ADn%20de%20Fiestas%20Equus%2C%20Av.%20Sur%208%20171%2C%20Agr%C3%ADcola%20Oriental%2C%20Iztacalco%2C%2008500%20Ciudad%20de%20M%C3%A9xico%2C%20CDMX",
+          "coordenadas": null
+        }
+      ],
+      "vestimenta": {
+        "codigo": "Por confirmar"
+      },
+      "tema": {
+        "_nota": "Paleta de la pareja (imagen de referencia del 31/12: azul polvo #7C99B7, aqua #BED4D2, azul gris #A7B5C2, blanco rosado #FFF5F6). Fondo blanco roto #FAF6F4; texto marino suave #2E4560 (sale del azul polvo oscurecido, 9.2:1); texto secundario #4E6178 (5.9:1); sobre y bandas azul #3F5A78 con texto blanco roto; forro aqua; azul polvo #7C99B7 solo en filetes, hilos y sello (2.8:1, nunca texto). Bodoni Moda + Montserrat (la referencia trae monograma serif tipo «M | D»; no repite la letra de Alicia ni de Ale & Os en CDMX). Ver docs/DESIGN.md.",
+        "clave": "martin-patricia-azul-polvo",
+        "acento": "#7C99B7",
+        "monograma": "M·P",
+        "colores": {
+          "bg": "#FAF6F4",
+          "surface": "#FFFFFF",
+          "surface2": "#EAF1F0",
+          "line": "rgba(46, 69, 96, .16)",
+          "text": "#2E4560",
+          "text2": "#4E6178",
+          "accent": "#7C99B7",
+          "action": "#3F5A78",
+          "onAction": "#FAF6F4",
+          "band": "#3F5A78",
+          "onBand": "#FAF6F4",
+          "onBand2": "#D4E2E1",
+          "envelope": "#3F5A78",
+          "onEnvelope": "#FAF6F4",
+          "onEnvelope2": "#D4E2E1",
+          "liner": "#BED4D2",
+          "liner2": "#A7B5C2",
+          "seal": "#A7B5C2",
+          "onSeal": "#2E4560",
+          "card": "#FFFFFF"
+        },
+        "fuentes": {
+          "title": "Bodoni Moda",
+          "script": "Bodoni Moda",
+          "data": "Montserrat"
+        },
+        "variables": {
+          "nombres-style": "italic",
+          "etiqueta-color": "#56708E",
+          "hilo": "rgba(124, 153, 183, .6)",
+          "hilo-sobre": "#BED4D2",
+          "sello-chico": "#A7B5C2",
+          "filete-color": "#7C99B7",
+          "destello": "#BED4D2",
+          "destello-2": "#A7B5C2"
+        },
+        "portada": "hoja",
+        "fondo": "destellos",
+        "programa": "zigzag"
+      },
+      "secciones": [
+        "portada",
+        "cuenta",
+        "evento",
+        "foto",
+        "calendario",
+        "vestimenta",
+        "rsvp",
+        "galeria",
+        "mensajes",
+        "pie"
+      ],
+      "_seccionesPendientes": "Con sus datos se agregan: frase, programa (itinerario), regalos y canción (mp3 propio).",
+      "rsvp": {
+        "modo": "panel",
+        "soloConEnlace": true,
+        "respaldo": "whatsapp",
+        "telefono": null
+      },
+      "fotos": {
+        "portada": {
+          "nombre": "playa",
+          "anchos": [
+            590
+          ],
+          "ancho": 590,
+          "alto": 1092,
+          "foco": "50% 40%",
+          "alt": "Martín y Patricia abrazados en la playa, entre rocas y el mar"
+        },
+        "intermedia": {
+          "nombre": "jovenes",
+          "anchos": [
+            640,
+            965
+          ],
+          "ancho": 965,
+          "alto": 1280,
+          "foco": "50% 30%",
+          "alt": "Martín y Patricia de jóvenes, con un mariachi detrás"
+        },
+        "galeria": [
+          {
+            "nombre": "cempasuchil",
+            "anchos": [
+              640,
+              960
+            ],
+            "ancho": 960,
+            "alto": 1170,
+            "foco": "50% 35%",
+            "alt": "Martín y Patricia sentados en una banca bajo macetas de cempasúchil"
+          },
+          {
+            "nombre": "jovenes",
+            "anchos": [
+              640,
+              965
+            ],
+            "ancho": 965,
+            "alto": 1280,
+            "foco": "50% 35%",
+            "alt": "Martín y Patricia de jóvenes, con un mariachi detrás"
+          },
+          {
+            "nombre": "sofa",
+            "anchos": [
+              640,
+              1280
+            ],
+            "ancho": 1280,
+            "alto": 960,
+            "foco": "50% 35%",
+            "alt": "Martín y Patricia abrazados en un sillón"
+          },
+          {
+            "nombre": "catrina",
+            "anchos": [
+              640,
+              960
+            ],
+            "ancho": 960,
+            "alto": 1170,
+            "foco": "50% 35%",
+            "alt": "Martín y Patricia de noche frente a una catrina monumental y flores de cempasúchil"
+          },
+          {
+            "nombre": "bar",
+            "anchos": [
+              640,
+              960
+            ],
+            "ancho": 960,
+            "alto": 1280,
+            "foco": "50% 35%",
+            "alt": "Martín y Patricia brindando en una cantina"
+          }
+        ]
+      },
+      "nombreCompleto": "Martín Bello Nájera · Patricia Santillán Ramírez"
+    }
+  ],
+  "familias": [],
+  "mesas": [],
+  "mensajes": [],
+  "regalos": [],
+  "actividad": []
+}

@@ -1,0 +1,9 @@
+{
+ "a": {"nombre":"Azul polvo y aqua","sub":"La que usted nos mandó: fresca y de jardín","sw":["#3F5A78","#7C99B7","#BED4D2","#A7B5C2","#FAF6F4"]},
+ "b": {"nombre":"Terracota y salvia","sub":"Cálida y muy mexicana, como el cempasúchil de sus fotos","sw":["#8E4430","#B5714F","#9DAA8F","#E9D8C4","#F7F1EA"],
+  "colores":{"bg":"#F7F1EA","surface":"#FFFBF6","surface2":"#EFE5D8","line":"rgba(59, 42, 34, .16)","text":"#3B2A22","text2":"#6A5246","accent":"#B5714F","action":"#8E4430","onAction":"#F7F1EA","band":"#8E4430","onBand":"#F7F1EA","onBand2":"#EBD3C6","envelope":"#8E4430","onEnvelope":"#F7F1EA","onEnvelope2":"#EBD3C6","liner":"#9DAA8F","liner2":"#E9D8C4","seal":"#C98B5E","onSeal":"#3B2A22","card":"#FFFBF6"},
+  "variables":{"nombres-style":"italic","etiqueta-color":"#5F6E54","hilo":"rgba(181, 113, 79, .55)","hilo-sobre":"#E9D8C4","sello-chico":"#C98B5E","filete-color":"#B5714F","destello":"#C98B5E","destello-2":"#9DAA8F"}},
+ "c": {"nombre":"Vino y champaña","sub":"Elegante y de noche, clásica para una boda formal","sw":["#5E2132","#8C4A5A","#C2A27A","#E8DCCB","#F8F3EE"],
+  "colores":{"bg":"#F8F3EE","surface":"#FFFCF8","surface2":"#F0E6E3","line":"rgba(74, 30, 42, .16)","text":"#4A1E2A","text2":"#6E4A52","accent":"#B8976A","action":"#5E2132","onAction":"#F8F3EE","band":"#5E2132","onBand":"#F8F3EE","onBand2":"#E3CBB0","envelope":"#5E2132","onEnvelope":"#F8F3EE","onEnvelope2":"#E3CBB0","liner":"#D9C3A5","liner2":"#F8F3EE","seal":"#C2A27A","onSeal":"#4A1E2A","card":"#FFFCF8"},
+  "variables":{"nombres-style":"italic","etiqueta-color":"#7A4B56","hilo":"rgba(184, 151, 106, .55)","hilo-sobre":"#C2A27A","sello-chico":"#C2A27A","filete-color":"#B8976A","destello":"#C2A27A","destello-2":"#E3CBB0"}}
+}

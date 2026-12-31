@@ -39,13 +39,13 @@ export function montar(contenedor, { evento }) {
   contenedor.innerHTML = html`
     <p class="ev-etiqueta">Guarden la fecha</p>
     <a class="calendario__hoja" href="${enlaceGoogleCalendar(evento)}" target="_blank" rel="noopener"
-      aria-label="Agregar ${textos(evento).evento} a mi calendario: ${diaSemana} ${dia} de ${nombreMes.toLowerCase()} de ${anio}, ${horaTexto(evento.hora)}">
+      aria-label="Agregar ${textos(evento).evento} a mi calendario: ${diaSemana} ${dia} de ${nombreMes.toLowerCase()} de ${anio}${evento.hora ? `, ${horaTexto(evento.hora)}` : ''}">
       <span class="calendario__mes"><span>${nombreMes}</span> <span class="calendario__anio">${anio}</span></span>
       <span class="calendario__rejilla" aria-hidden="true">
         ${DIAS.map((d) => crudo(`<span class="calendario__semana">${d}</span>`))}
         ${crudo(celdas.join(''))}
       </span>
-      <span class="calendario__pie">${mayuscula(diaSemana)} ${dia} · ${horaTexto(evento.hora)}</span>
+      <span class="calendario__pie">${mayuscula(diaSemana)} ${dia}${evento.hora ? ` · ${horaTexto(evento.hora)}` : ''}</span>
     </a>
     <p class="calendario__accion" aria-hidden="true">Toquen la hoja para agregarla a su calendario</p>`;
 
