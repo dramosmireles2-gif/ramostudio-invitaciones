@@ -162,20 +162,23 @@ test('plano del salón (demo): se edita, se acerca y se guarda', async ({ page }
   await page.goto('/panel/app.html#mesas');
   const plano = page.locator('.plano-salon');
   await expect(plano.locator('[data-obj="el:pista"]')).toBeVisible();
-  const vista = () => plano.locator('svg').getAttribute('viewBox');
+  const vista = () => plano.locator('.plano-salon__svg').getAttribute('viewBox');
   const antes = await vista();
   await plano.getByRole('button', { name: 'Acercar' }).click();
   expect(await vista()).not.toBe(antes);
-  await plano.getByRole('button', { name: 'Ajustar' }).click();
+  await plano.getByRole('button', { name: 'Ver todo el salón' }).click();
   expect(await vista()).toBe(antes);
 
-  // Editar: la mesa pasa a rectangular y se agrega una mesa de postres extra.
+  // Editar: la mesa pasa a rectangular y se agrega una cabina de fotos.
   await plano.getByRole('button', { name: 'Editar plano' }).click();
+  await expect(plano.locator('.ps-guia')).toContainText('Así se edita su plano');
+  await plano.getByRole('button', { name: 'Entendido' }).click();
   await plano.locator('[data-obj^="mesa:"]').first().click();
   await plano.getByRole('button', { name: 'Rectangular' }).click();
-  await plano.getByRole('button', { name: 'Listo' }).click();
-  await plano.getByLabel('Agregar al plano').selectOption('cabina');
-  await expect(plano.locator('.plano-salon__titulo')).toContainText('Cabina de fotos');
+  await plano.getByRole('button', { name: 'Cerrar' }).click();
+  await plano.getByRole('button', { name: 'Agregar' }).click();
+  await page.locator('.bottom-sheet').getByRole('button', { name: 'Cabina de fotos' }).click();
+  await expect(plano.locator('.ps-tarjeta')).toContainText('Cabina de fotos');
   await plano.getByRole('button', { name: 'Más ancho' }).click();
 
   const guardado = await page.evaluate(async () => {
@@ -188,8 +191,22 @@ test('plano del salón (demo): se edita, se acerca y se guarda', async ({ page }
 
   // Acomodar: tocar la mesa abre su hoja para sentar a los invitados.
   await page.reload();
-  await plano.getByRole('button', { name: 'Acomodar invitados' }).click();
+  await expect(plano.getByRole('button', { name: 'Editar plano' })).toBeVisible();
   await plano.locator('[data-obj^="mesa:"]').nth(1).click();
   await expect(page.locator('.bottom-sheet h2')).toHaveText('Mesa 2');
   await page.screenshot({ path: `${CAPTURAS}/escritorio-23-panel-plano.png` });
+});
+
+test('plano del salón (demo, celular): se edita a pantalla completa y de lejos un lugar abre su mesa', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await entrarAlDemo(page);
+  const plano = page.locator('.plano-salon');
+  await plano.getByRole('button', { name: 'Editar plano' }).click();
+  await expect(plano).toHaveClass(/plano-salon--completo/);
+  await plano.getByRole('button', { name: 'Entendido' }).click();
+  await plano.getByRole('button', { name: 'Listo' }).click();
+  await expect(plano).not.toHaveClass(/plano-salon--completo/);
+  // Con todo el salón a la vista, tocar un lugar abre la hoja de su mesa.
+  await plano.locator('[data-obj^="mesa:"]').first().locator('.ps-lugar-g').first().click();
+  await expect(page.locator('.bottom-sheet h2')).toHaveText(/^Mesa /);
 });

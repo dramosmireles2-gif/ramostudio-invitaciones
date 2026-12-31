@@ -157,10 +157,12 @@ export async function montar(destino, ctx) {
   function plano() {
     if (!conPlanoSalon) return planoSencillo();
     const muestra = (texto, clase) => crudo(html`<span class="leyenda__item"><span class="leyenda__muestra mesa-mini__lugar--${clase}"></span>${texto}</span>`);
-    return html`<div class="sheet plano">
-      ${crudo(segmented('mostrar', [['todos', 'Todos'], ['conf', 'Solo confirmados']], preferencias.soloConfirmados ? 'conf' : 'todos', 'Qué lugares mostrar'))}
+    // El plano primero; debajo, qué significa cada color y el filtro.
+    return html`<div class="sheet plano plano--salon">
       <div data-plano-salon></div>
       <div class="leyenda">${muestra('Confirmado', 'confirmado')}${muestra('Por confirmar', 'pendiente')}${muestra('De más', 'exceso')}${muestra('No asiste', 'no')}${muestra('Libre', 'libre')}</div>
+      <button class="filtro-conf" type="button" data-solo-confirmados aria-pressed="${preferencias.soloConfirmados}">
+        <span class="filtro-conf__caja" aria-hidden="true"></span>Ver solo a quienes ya confirmaron</button>
     </div>`;
   }
 
@@ -554,6 +556,9 @@ export async function montar(destino, ctx) {
       const grupo = b.closest('[data-segmented]').dataset.segmented;
       if (grupo === 'vista') preferencias.vista = b.dataset.valor;
       else preferencias.soloConfirmados = b.dataset.valor === 'conf';
+      pintar();
+    } else if (b.hasAttribute('data-solo-confirmados')) {
+      preferencias.soloConfirmados = !preferencias.soloConfirmados;
       pintar();
     } else if (b.dataset.persona) verPersona(b.dataset.persona);
     else if ('mesa' in b.dataset) abrirDetalle(b.dataset.mesa);

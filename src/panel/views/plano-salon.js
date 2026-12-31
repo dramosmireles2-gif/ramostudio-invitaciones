@@ -2,13 +2,16 @@
 // Mesas redondas, cuadradas o rectangulares con sus lugares, más la pista,
 // los músicos, la mesa de novios, regalos, postres… Se acerca y aleja con los
 // botones, la rueda del mouse o pellizcando, y "Ajustar" lo encuadra todo.
-//   - Acomodar invitados: tocar una mesa abre su hoja (ahí se sienta a la
-//     gente) y tocar un lugar dice quién es.
-//   - Editar plano: arrastrar para mover; tocar algo para cambiar su forma,
-//     su tamaño o quitarlo. Cada cambio se guarda (data.guardarPlano).
+//   - Al verlo: tocar una mesa abre su hoja (ahí se sienta a la gente) y
+//     tocar un lugar dice quién es (de lejos, el lugar cuenta como su mesa).
+//   - "Editar plano" (en el celular, a pantalla completa): arrastrar para
+//     mover; tocar algo abre su tarjeta abajo (forma, tamaño, girar, quitar);
+//     "Agregar" abre la lista de lo que se puede poner. "Listo" regresa.
+//     Cada cambio se guarda (data.guardarPlano).
+// Todos los controles van dentro del recuadro del plano, a la mano.
 // Las medidas y el acomodo inicial salen de src/lib/plano.js.
 import { html, crudo } from '../../lib/dom.js';
-import { segmented } from '../../lib/ui.js';
+import { abrirBottomSheet } from '../../lib/ui.js';
 import {
   TIPOS, FORMAS, RADIO_SILLA, ajustarAPaso, medidasMesa, huellaMesa, sillas, limites, lugarLibre, metros,
 } from '../../lib/plano.js';
@@ -20,6 +23,36 @@ const memoria = new Map();
 const MIN_ANCHO = 300; // Lo más cerca: 3 m de ancho en pantalla.
 const MAX_ANCHO = 12000;
 const TOQUE = 8; // Píxeles que puede moverse el dedo y seguir siendo un toque.
+const LEJOS = 1500; // Con más de 15 m a la vista, tocar un lugar abre su mesa.
+const PANTALLA_CHICA = '(max-width: 1023px)';
+
+// Iconos de línea (24 × 24), del color del texto.
+const icono = (d) => `<svg class="ps-icono__svg" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICONOS = {
+  mas: icono('<path d="M12 5v14M5 12h14"/>'),
+  menos: icono('<path d="M5 12h14"/>'),
+  encuadrar: icono('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
+  ampliar: icono('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
+  reducir: icono('<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>'),
+  lapiz: icono('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'),
+  listo: icono('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  cerrar: icono('<path d="M6 6l12 12M18 6L6 18"/>'),
+  girar: icono('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>'),
+  quitar: icono('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),
+  redonda: icono('<circle cx="12" cy="12" r="7"/>'),
+  cuadrada: icono('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),
+  rectangular: icono('<rect x="3" y="8" width="18" height="8" rx="1.5"/>'),
+  ayuda: icono('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>'),
+};
+
+// Guía de la edición: sale la primera vez que entran a editar y con el botón "?".
+const GUIA = [
+  ['Mover', 'Arrastren con el dedo una mesa, la pista o lo que sea a su nuevo lugar.'],
+  ['Cambiar', 'Tóquenlo una vez: abajo sale su tarjeta para cambiar la forma de la mesa, el tamaño de la pista, girarlo o quitarlo.'],
+  ['Agregar', 'Con «Agregar» ponen más mesas, DJ, postres, barra, cabina de fotos… y cambian el tamaño del salón.'],
+  ['Terminar', 'Toquen «Listo». Todo se guarda solo, sin botón de guardar.'],
+];
+const guiaVista = new Set(); // Eventos en los que ya vieron la guía (en esta visita).
 
 function iniciales(monograma, anfitriones) {
   const letras = String(monograma ?? '').split(/[^\p{L}]+/u).filter(Boolean);
@@ -39,16 +72,20 @@ export function crearPlanoSalon({ evento, mesas, plano, alTocarMesa, alTocarPers
   raiz.innerHTML = html`
     <div class="plano-salon__marco">
       <svg class="plano-salon__svg" role="group" aria-label="Plano del salón" xmlns="http://www.w3.org/2000/svg"></svg>
-      <div class="plano-salon__zoom" role="group" aria-label="Acercar y alejar">
-        <button class="plano-salon__boton" type="button" data-zoom="-1" aria-label="Alejar">−</button>
-        <button class="plano-salon__boton" type="button" data-zoom="1" aria-label="Acercar">+</button>
-        <button class="plano-salon__boton plano-salon__boton--texto" type="button" data-ajustar>Ajustar</button>
-        <button class="plano-salon__boton plano-salon__boton--texto" type="button" data-completo></button>
+      <div class="ps-arriba">
+        <p class="ps-ayuda" data-ayuda></p>
+        <div class="ps-arriba__botones">
+          <button class="ps-icono ps-solo-editando" type="button" data-guia aria-label="Cómo se edita">${crudo(ICONOS.ayuda)}</button>
+          <button class="ps-icono" type="button" data-completo></button>
+        </div>
       </div>
-      <p class="plano-salon__medida" data-medida></p>
-    </div>
-    <div class="plano-salon__modo"></div>
-    <div class="plano-salon__panel" data-panel></div>`;
+      <div class="ps-zoom" role="group" aria-label="Acercar y alejar">
+        <button class="ps-icono" type="button" data-zoom="1" aria-label="Acercar">${crudo(ICONOS.mas)}</button>
+        <button class="ps-icono" type="button" data-zoom="-1" aria-label="Alejar">${crudo(ICONOS.menos)}</button>
+        <button class="ps-icono" type="button" data-ajustar aria-label="Ver todo el salón">${crudo(ICONOS.encuadrar)}</button>
+      </div>
+      <div class="ps-abajo" data-panel></div>
+    </div>`;
   const svg = raiz.querySelector('svg');
   const marco = raiz.querySelector('.plano-salon__marco');
   const panel = raiz.querySelector('[data-panel]');
@@ -177,63 +214,130 @@ export function crearPlanoSalon({ evento, mesas, plano, alTocarMesa, alTocarPers
       <rect x="0" y="0" width="${ancho}" height="${largo}" class="ps-muro"/>
       ${elementos.map((e) => crudo(dibujarElemento(e)))}
       ${mesas.filter((m) => plano.mesas[m.id]).map((m) => crudo(dibujarMesa(m)))}`;
-    raiz.querySelector('[data-medida]').textContent = `Salón de ${metros(ancho)} × ${metros(largo)} · cada cuadro, 1 m`;
   }
 
   // --- Controles de abajo ---------------------------------------------------------
 
-  const paso = (dato, delta, etiqueta) => html`<button class="btn btn--secondary stepper__boton" type="button" data-medida-paso="${dato}" data-delta="${delta}" aria-label="${etiqueta}">${delta > 0 ? '+' : '−'}</button>`;
-  const fila = (titulo, valor, dato, mas, menos) => html`<div class="plano-salon__fila">
-      <span class="label">${titulo}</span>
-      <div class="stepper">${crudo(paso(dato, -50, menos))}<span class="plano-salon__valor">${valor}</span>${crudo(paso(dato, 50, mas))}</div>
+  const paso = (dato, delta, etiqueta) => html`<button class="ps-icono ps-icono--chico" type="button" data-medida-paso="${dato}" data-delta="${delta}" aria-label="${etiqueta}">${crudo(delta > 0 ? ICONOS.mas : ICONOS.menos)}</button>`;
+  const medida = (titulo, valor, dato, mas, menos) => html`<div class="ps-medida">
+      <span class="ps-medida__titulo">${titulo}</span>
+      ${crudo(paso(dato, -50, menos))}<span class="ps-medida__valor">${valor}</span>${crudo(paso(dato, 50, mas))}
+    </div>`;
+  const pastilla = (dato, icon, texto, principal = false) => html`<button class="ps-pastilla${principal ? ' ps-pastilla--principal' : ''}" type="button" ${crudo(dato)}>${crudo(icon)}<span>${texto}</span></button>`;
+  const cabeza = (titulo, detalle) => html`<div class="ps-tarjeta__cabeza">
+      <span class="ps-tarjeta__titulo">${titulo}</span><span class="ps-tarjeta__detalle">${detalle}</span>
+      <button class="ps-icono ps-icono--chico ps-tarjeta__cerrar" type="button" data-listo aria-label="Cerrar">${crudo(ICONOS.cerrar)}</button>
     </div>`;
 
   function pintarControles() {
     raiz.classList.toggle('plano-salon--editando', est.editando);
     raiz.classList.toggle('plano-salon--completo', est.completo);
     document.documentElement.classList.toggle('plano-completo', est.completo);
-    raiz.querySelector('[data-completo]').textContent = est.completo ? 'Cerrar' : 'Ampliar';
-    raiz.querySelector('.plano-salon__modo').innerHTML = segmented('plano-modo',
-      [['acomodar', 'Acomodar invitados'], ['editar', 'Editar plano']], est.editando ? 'editar' : 'acomodar', 'Qué hacer en el plano');
+    const completo = raiz.querySelector('[data-completo]');
+    completo.innerHTML = est.completo ? ICONOS.reducir : ICONOS.ampliar;
+    completo.setAttribute('aria-label', est.completo ? 'Salir de pantalla completa' : 'Pantalla completa');
+    const ayuda = raiz.querySelector('[data-ayuda]');
+    const [tipo, id] = (est.sel ?? '').split(':');
+
     if (!est.editando) {
-      panel.innerHTML = html`<p class="t-meta">Toquen una mesa para sentar a sus invitados, o un lugar para ver quién es. Para mover el plano, arrástrenlo; para acercarse, pellizquen o usen + y −.</p>`;
+      ayuda.textContent = 'Toquen una mesa para sentar a sus invitados.';
+      panel.innerHTML = pastilla('data-editar', ICONOS.lapiz, 'Editar plano', true);
       return;
     }
-    const [tipo, id] = (est.sel ?? '').split(':');
+    if (est.guia) {
+      ayuda.textContent = 'Editar el plano';
+      panel.innerHTML = html`<div class="ps-tarjeta ps-guia" role="dialog" aria-label="Cómo se edita el plano">
+        <span class="ps-tarjeta__titulo">Así se edita su plano</span>
+        <ol class="ps-guia__pasos">${GUIA.map(([t, d], i) => crudo(html`<li class="ps-guia__paso">
+          <span class="ps-guia__num">${i + 1}</span><span><strong>${t}.</strong> ${d}</span></li>`))}</ol>
+        ${crudo(pastilla('data-entendido', ICONOS.listo, 'Entendido', true))}
+      </div>`;
+      return;
+    }
     if (tipo === 'mesa' && mesaPorId(id)) {
       const m = mesaPorId(id);
       const p = plano.mesas[id];
-      panel.innerHTML = html`<div class="plano-salon__titulo"><h3 class="t-h3">${m.nombre}</h3><span class="t-meta">${m.capacidad} lugares</span></div>
-        ${crudo(segmented('plano-forma', FORMAS, p.forma, 'Forma de la mesa'))}
-        <div class="plano-salon__acciones">
-          ${p.forma === 'rectangular' ? crudo(html`<button class="btn btn--secondary" type="button" data-girar>Girar</button>`) : ''}
-          <button class="btn btn--secondary" type="button" data-abrir-mesa="${m.id}">Lugares e invitados</button>
-          <button class="btn btn--quiet" type="button" data-listo>Listo</button>
-        </div>`;
+      ayuda.textContent = 'Arrástrenla para moverla.';
+      panel.innerHTML = html`<div class="ps-tarjeta">
+        ${crudo(cabeza(m.nombre, `${m.capacidad} lugares`))}
+        <div class="ps-formas" role="group" aria-label="Forma de la mesa">${FORMAS.map(([k, t]) => crudo(html`
+          <button class="ps-forma" type="button" data-forma="${k}" aria-pressed="${p.forma === k}">${crudo(ICONOS[k])}<span>${t}</span></button>`))}
+        </div>
+        <div class="ps-tarjeta__acciones">
+          ${p.forma === 'rectangular' ? crudo(pastilla('data-girar', ICONOS.girar, 'Girar')) : ''}
+          ${crudo(pastilla(`data-abrir-mesa="${m.id}"`, ICONOS.lapiz, 'Lugares e invitados'))}
+        </div>
+      </div>`;
     } else if (tipo === 'el' && elPorId(id)) {
       const e = elPorId(id);
-      panel.innerHTML = html`<div class="plano-salon__titulo"><h3 class="t-h3">${e.nombre || TIPOS[e.tipo].nombre}</h3><span class="t-meta">${metros(e.ancho)} × ${metros(e.largo)}</span></div>
-        ${crudo(fila('Ancho', metros(e.ancho), 'ancho', 'Más ancho', 'Menos ancho'))}
-        ${crudo(fila('Largo', metros(e.largo), 'largo', 'Más largo', 'Menos largo'))}
-        <div class="plano-salon__acciones">
-          <button class="btn btn--secondary" type="button" data-girar>Girar</button>
-          <button class="btn btn--quiet btn--quitar" type="button" data-quitar-el>Quitar</button>
-          <button class="btn btn--quiet" type="button" data-listo>Listo</button>
-        </div>`;
+      ayuda.textContent = 'Arrástrenlo para moverlo.';
+      panel.innerHTML = html`<div class="ps-tarjeta">
+        ${crudo(cabeza(e.nombre || TIPOS[e.tipo].nombre, `${metros(e.ancho)} × ${metros(e.largo)}`))}
+        ${crudo(medida('Ancho', metros(e.ancho), 'ancho', 'Más ancho', 'Menos ancho'))}
+        ${crudo(medida('Largo', metros(e.largo), 'largo', 'Más largo', 'Menos largo'))}
+        <div class="ps-tarjeta__acciones">
+          ${crudo(pastilla('data-girar', ICONOS.girar, 'Girar'))}
+          ${crudo(pastilla('data-quitar-el', ICONOS.quitar, 'Quitar'))}
+        </div>
+      </div>`;
     } else {
       est.sel = null;
-      panel.innerHTML = html`<p class="t-meta">Arrastren cualquier cosa para moverla. Tóquenla para cambiar su forma o su tamaño.</p>
-        <div class="field">
-          <label class="field__label" for="plano-agregar">Agregar al plano</label>
-          <select class="field__control" id="plano-agregar" data-agregar>
-            <option value="">Elijan qué agregar…</option>
-            <option value="mesa">Una mesa más</option>
-            ${Object.entries(TIPOS).map(([k, t]) => crudo(html`<option value="${k}">${t.nombre}</option>`))}
-          </select>
-        </div>
-        ${crudo(fila('Ancho del salón', metros(plano.salon.ancho), 'salon-ancho', 'Salón más ancho', 'Salón menos ancho'))}
-        ${crudo(fila('Largo del salón', metros(plano.salon.largo), 'salon-largo', 'Salón más largo', 'Salón menos largo'))}`;
+      ayuda.textContent = 'Arrastren lo que quieran mover. Tóquenlo para cambiarlo.';
+      panel.innerHTML = html`${crudo(pastilla('data-agregar', ICONOS.mas, 'Agregar'))}${crudo(pastilla('data-terminar', ICONOS.listo, 'Listo', true))}`;
     }
+  }
+
+  // Lista de lo que se puede poner en el plano, y el tamaño del salón.
+  function abrirAgregar() {
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'ps-agregar';
+    const pintar = () => {
+      cuerpo.innerHTML = html`<div class="ps-agregar__lista">
+          <button class="ps-agregar__opcion" type="button" data-nuevo="mesa">Una mesa más</button>
+          ${Object.entries(TIPOS).map(([k, t]) => crudo(html`<button class="ps-agregar__opcion" type="button" data-nuevo="${k}">${t.nombre}</button>`))}
+        </div>
+        <h3 class="label ps-agregar__titulo">Tamaño del salón</h3>
+        ${crudo(medida('Ancho', metros(plano.salon.ancho), 'salon-ancho', 'Salón más ancho', 'Salón menos ancho'))}
+        ${crudo(medida('Largo', metros(plano.salon.largo), 'salon-largo', 'Salón más largo', 'Salón menos largo'))}`;
+    };
+    pintar();
+    const hojaAgregar = abrirBottomSheet({ titulo: 'Agregar al plano', contenido: cuerpo });
+    cuerpo.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.dataset.nuevo) {
+        hojaAgregar.cerrar();
+        agregar(b.dataset.nuevo);
+      } else if (b.dataset.medidaPaso) {
+        const k = b.dataset.medidaPaso === 'salon-ancho' ? 'ancho' : 'largo';
+        plano.salon[k] = Math.max(500, Math.min(10000, plano.salon[k] + Number(b.dataset.delta) * 2));
+        guardar();
+        todo();
+        pintar();
+      }
+    });
+  }
+
+  function agregar(tipo) {
+    if (tipo === 'mesa') { alAgregarMesa(); return; }
+    const base = TIPOS[tipo];
+    const n = plano.elementos.filter((e) => e.tipo === tipo).length;
+    const e = { id: `${tipo}-${Date.now().toString(36)}`, tipo, ancho: base.ancho, largo: base.largo };
+    if (n) e.nombre = `${base.nombre} ${n + 1}`;
+    Object.assign(e, lugarLibre(plano, mesas, { ancho: base.ancho, largo: base.largo }));
+    plano.elementos.push(e);
+    est.sel = `el:${e.id}`;
+    guardar();
+    todo();
+    centrarEn(e);
+  }
+
+  // Lleva algo al centro de la vista sin cambiar el acercamiento.
+  function centrarEn(punto) {
+    if (!est.vista) return;
+    est.vista.x = punto.x - est.vista.w / 2;
+    est.vista.y = punto.y - (est.vista.w * proporcion()) / 2;
+    aplicarVista();
   }
 
   function todo() {
@@ -314,6 +418,7 @@ export function crearPlanoSalon({ evento, mesas, plano, alTocarMesa, alTocarPers
     if (!g || ev.type === 'pointercancel') return;
     if (g.tipo === 'mover') {
       est.sel = g.obj.dataset.obj;
+      est.guia = false;
       if (g.movio) guardar();
       todo();
       return;
@@ -331,7 +436,8 @@ export function crearPlanoSalon({ evento, mesas, plano, alTocarMesa, alTocarPers
 
   function tocar(objetivo) {
     const persona = objetivo.closest?.('[data-persona]');
-    if (persona) { alTocarPersona(persona.dataset.persona); return; }
+    // De lejos los lugares son muy chicos para atinarle a uno: abre su mesa.
+    if (persona && est.vista && est.vista.w <= LEJOS) { alTocarPersona(persona.dataset.persona); return; }
     const obj = objetivo.closest?.('[data-obj^="mesa:"]');
     if (obj) alTocarMesa(obj.dataset.obj.slice(5));
   }
@@ -350,30 +456,64 @@ export function crearPlanoSalon({ evento, mesas, plano, alTocarMesa, alTocarPers
 
   // --- Botones ------------------------------------------------------------------
 
+  function entrarAEditar() {
+    est.editando = true;
+    est.sel = null;
+    est.guia = !guiaVista.has(evento.id);
+    guiaVista.add(evento.id);
+    // En el celular se edita a pantalla completa, con todo a la mano.
+    if (matchMedia(PANTALLA_CHICA).matches && !est.completo) {
+      est.completo = true;
+      est.completoPorEditar = true;
+      todo();
+      requestAnimationFrame(ajustar);
+      return;
+    }
+    todo();
+  }
+
+  function terminar() {
+    est.editando = false;
+    est.sel = null;
+    est.guia = false;
+    if (est.completoPorEditar) {
+      est.completo = false;
+      est.completoPorEditar = false;
+      todo();
+      requestAnimationFrame(ajustar);
+      return;
+    }
+    todo();
+  }
+
   raiz.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b || b.closest('svg')) return;
+    const id = est.sel?.split(':')[1];
     if (b.dataset.zoom) zoom(Number(b.dataset.zoom) > 0 ? 1.4 : 1 / 1.4);
     else if (b.hasAttribute('data-ajustar')) ajustar();
     else if (b.hasAttribute('data-completo')) {
       est.completo = !est.completo;
+      est.completoPorEditar = false;
       pintarControles();
       requestAnimationFrame(ajustar);
-    } else if (b.dataset.valor) {
-      const grupo = b.closest('[data-segmented]').dataset.segmented;
-      if (grupo === 'plano-modo') {
-        est.editando = b.dataset.valor === 'editar';
-        est.sel = null;
-        todo();
-      } else if (grupo === 'plano-forma') {
-        const id = est.sel.split(':')[1];
-        plano.mesas[id].forma = b.dataset.valor;
-        guardar();
-        todo();
-      }
+    } else if (b.hasAttribute('data-editar')) entrarAEditar();
+    else if (b.hasAttribute('data-terminar')) terminar();
+    else if (b.hasAttribute('data-agregar')) abrirAgregar();
+    else if (b.hasAttribute('data-guia')) {
+      est.guia = true;
+      est.sel = null;
+      todo();
+    } else if (b.hasAttribute('data-entendido')) {
+      est.guia = false;
+      todo();
+    }
+    else if (b.dataset.forma) {
+      plano.mesas[id].forma = b.dataset.forma;
+      guardar();
+      todo();
     } else if (b.hasAttribute('data-girar')) {
-      const [tipo, id] = est.sel.split(':');
-      if (tipo === 'mesa') plano.mesas[id].girada = !plano.mesas[id].girada;
+      if (est.sel.startsWith('mesa:')) plano.mesas[id].girada = !plano.mesas[id].girada;
       else {
         const e = elPorId(id);
         [e.ancho, e.largo] = [e.largo, e.ancho];
@@ -381,19 +521,13 @@ export function crearPlanoSalon({ evento, mesas, plano, alTocarMesa, alTocarPers
       guardar();
       todo();
     } else if (b.dataset.medidaPaso) {
-      const delta = Number(b.dataset.delta);
+      const e = elPorId(id);
       const dato = b.dataset.medidaPaso;
-      if (dato.startsWith('salon-')) {
-        const k = dato === 'salon-ancho' ? 'ancho' : 'largo';
-        plano.salon[k] = Math.max(500, Math.min(10000, plano.salon[k] + delta * 2));
-      } else {
-        const e = elPorId(est.sel.split(':')[1]);
-        e[dato] = Math.max(50, Math.min(3000, e[dato] + delta));
-      }
+      e[dato] = Math.max(50, Math.min(3000, e[dato] + Number(b.dataset.delta)));
       guardar();
       todo();
     } else if (b.hasAttribute('data-quitar-el')) {
-      plano.elementos = plano.elementos.filter((e) => e.id !== est.sel.split(':')[1]);
+      plano.elementos = plano.elementos.filter((e) => e.id !== id);
       est.sel = null;
       guardar();
       todo();
@@ -401,23 +535,6 @@ export function crearPlanoSalon({ evento, mesas, plano, alTocarMesa, alTocarPers
       est.sel = null;
       todo();
     } else if (b.dataset.abrirMesa) alTocarMesa(b.dataset.abrirMesa);
-  });
-
-  raiz.addEventListener('change', (ev) => {
-    const t = ev.target;
-    if (!('agregar' in t.dataset) || !t.value) return;
-    const tipo = t.value;
-    t.value = '';
-    if (tipo === 'mesa') { alAgregarMesa(); return; }
-    const base = TIPOS[tipo];
-    const n = plano.elementos.filter((e) => e.tipo === tipo).length;
-    const e = { id: `${tipo}-${Date.now().toString(36)}`, tipo, ancho: base.ancho, largo: base.largo };
-    if (n) e.nombre = `${base.nombre} ${n + 1}`;
-    Object.assign(e, lugarLibre(plano, mesas, { ancho: base.ancho, largo: base.largo }));
-    plano.elementos.push(e);
-    est.sel = `el:${e.id}`;
-    guardar();
-    todo();
   });
 
   // Al girar el teléfono o cambiar el tamaño de la ventana, se conserva el centro.
