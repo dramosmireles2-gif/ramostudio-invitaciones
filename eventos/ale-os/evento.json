@@ -1,0 +1,119 @@
+{
+  "_nota": "EVENTO REAL, BASE EN PROCESO. Boda de «Ale y Os» (así lo escribió la novia), plan Completa ($1,200; anticipo de $600 el 30/12/2026). Datos confirmados: sábado 1 de mayo de 2027 y su paleta (crema, salvia, malva, morado, con detalles dorados). PENDIENTES (no inventar): nombres completos y cómo aparecen, ciudad, hora, ceremonia, recepción, itinerario, vestimenta, mesa de regalos, canción y fotos (sesión del 3 de enero). Todo lo que dice «Por confirmar» se cambia cuando lleguen. SUPUESTOS: zona horaria de CDMX (su teléfono es lada 55) y hora 6:00 p. m. solo para la cuenta regresiva (no se muestra). Slug provisional: ale-os. Sin invitados en el repo: los captura la pareja desde el panel.",
+  "eventos": [
+    {
+      "id": "evt_ale_os",
+      "slug": "ale-os",
+      "tipo": "boda",
+      "anfitriones": [
+        "Ale",
+        "Os"
+      ],
+      "titulo": "Ale & Os",
+      "fecha": "2027-05-02T00:00:00.000Z",
+      "hora": null,
+      "zonaHoraria": "America/Mexico_City",
+      "ciudad": "",
+      "fechaLimiteRsvpDiasAntes": 14,
+      "textos": {
+        "portadaBoton": "Confirmar asistencia"
+      },
+      "og": {
+        "titulo": "Boda de Ale & Os",
+        "descripcion": "Sábado 1 de mayo de 2027. Abre tu invitación y confirma tu asistencia."
+      },
+      "sedes": [
+        {
+          "id": "ceremonia",
+          "tipo": "Ceremonia",
+          "nombre": "Por confirmar",
+          "direccion": "Dirección por confirmar",
+          "hora": null,
+          "mapaUrl": null,
+          "coordenadas": null
+        },
+        {
+          "id": "recepcion",
+          "tipo": "Recepción",
+          "nombre": "Por confirmar",
+          "direccion": "Dirección por confirmar",
+          "hora": null,
+          "mapaUrl": null,
+          "coordenadas": null
+        }
+      ],
+      "vestimenta": {
+        "codigo": "Por confirmar"
+      },
+      "tema": {
+        "_nota": "PROPUESTA (pendiente OK de David), ver docs/DESIGN.md. Paleta de la novia: fondo crema #FFF6EA, texto y sobre morado #54234F (11.3:1), malva oscuro #6B4E62 para texto secundario (6.8:1), salvia #809684 en el forro del sobre y hojas, malva #9D7A90 en destellos, dorado #B08D57 solo en filetes, hilos y el sello (nunca texto sobre crema: 2.9:1).",
+        "clave": "ale-os-rosas",
+        "acento": "#B08D57",
+        "monograma": "A·O",
+        "colores": {
+          "bg": "#FFF6EA",
+          "surface": "#FFFBF5",
+          "surface2": "#F4E9EE",
+          "line": "rgba(84, 35, 79, .16)",
+          "text": "#54234F",
+          "text2": "#6B4E62",
+          "accent": "#B08D57",
+          "action": "#54234F",
+          "onAction": "#FFF6EA",
+          "band": "#54234F",
+          "onBand": "#FFF6EA",
+          "onBand2": "#D9C3D1",
+          "envelope": "#54234F",
+          "onEnvelope": "#FFF6EA",
+          "onEnvelope2": "#D9C3D1",
+          "liner": "#809684",
+          "liner2": "#FFF6EA",
+          "seal": "#C2A36B",
+          "onSeal": "#54234F",
+          "card": "#FFFBF5"
+        },
+        "fuentes": {
+          "title": "Cormorant Garamond",
+          "script": "Cormorant Garamond",
+          "data": "Montserrat"
+        },
+        "variables": {
+          "nombres-style": "italic",
+          "etiqueta-color": "#5A6E5E",
+          "hilo": "rgba(176, 141, 87, .55)",
+          "hilo-sobre": "#C2A36B",
+          "sello-chico": "#C2A36B",
+          "filete-color": "#B08D57",
+          "destello": "#C2A36B",
+          "destello-2": "#9D7A90"
+        },
+        "portada": "hoja",
+        "fondo": "destellos",
+        "programa": "zigzag"
+      },
+      "secciones": [
+        "portada",
+        "cuenta",
+        "evento",
+        "calendario",
+        "vestimenta",
+        "rsvp",
+        "mensajes",
+        "pie"
+      ],
+      "_seccionesPendientes": "Con sus datos se agregan: frase, programa (itinerario), foto intermedia, regalos, galería y canción.",
+      "rsvp": {
+        "modo": "panel",
+        "soloConEnlace": true,
+        "respaldo": "whatsapp",
+        "telefono": null
+      },
+      "fotos": {}
+    }
+  ],
+  "familias": [],
+  "mesas": [],
+  "mensajes": [],
+  "regalos": [],
+  "actividad": []
+}
