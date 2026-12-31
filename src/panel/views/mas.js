@@ -4,6 +4,7 @@ import { rutaInvitacion } from '../../lib/links.js';
 import { html, crudo } from '../../lib/dom.js';
 import { wordmark, plural } from '../../lib/ui.js';
 import { salir } from '../auth.js';
+import { salirDemo } from '../demo.js';
 
 export async function montar(destino, { evento, data, demo }) {
   const [familias, mensajes] = await Promise.all([data.getFamilias(evento.id), data.getMensajes(evento.id)]);
@@ -29,9 +30,8 @@ export async function montar(destino, { evento, data, demo }) {
     <nav class="sheet mas__menu" aria-label="Más secciones">${opciones.map(([id, titulo, sub]) => crudo(html`
       <a class="mas__opcion" href="#${id}"><span class="mas__opcion-titulo">${titulo}</span><span class="t-meta">${sub}</span></a>`))}</nav>
     <a class="btn btn--secondary btn--full" href="${rutaInvitacion(evento.slug)}" target="_blank" rel="noopener">Ver mi invitación</a>
-    ${demo ? '' : crudo(html`<button class="btn btn--quiet mas__salir" type="button" data-salir>Cerrar sesión</button>`)}
+    <button class="btn btn--quiet mas__salir" type="button" data-salir>${demo ? 'Salir del demo' : 'Cerrar sesión'}</button>
     <div class="mas__marca">${crudo(wordmark({ width: 130, tone: 'tema', tagline: false }))}</div>`;
-  // En el demo no hay sesión que cerrar: se entra sin login.
-  el.querySelector('[data-salir]')?.addEventListener('click', () => salir(evento.slug));
+  el.querySelector('[data-salir]').addEventListener('click', () => (demo ? salirDemo() : salir(evento.slug)));
   destino.append(el);
 }

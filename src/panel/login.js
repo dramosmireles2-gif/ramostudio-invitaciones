@@ -15,9 +15,21 @@ const app = document.getElementById('app');
 // Guarda ?src= antes de redirigir al panel, que se abre sin parámetros.
 origenVisita();
 
-if (await data.getSesion()) location.replace('/panel/app.html');
+// Con sesión abierta entra directo, salvo que el enlace sea de otro evento
+// (p. ej. quien probó el demo y luego abre ?e=<su-slug>): entonces cierra la
+// sesión anterior y pide la de su evento, en vez de mandarla al demo.
+const slugPedido = leerParametros().slug;
+const sesionAbierta = await data.getSesion();
+if (sesionAbierta) {
+  const otroEvento = slugPedido && (await data.getEvento(slugPedido)).id !== sesionAbierta.eventoId;
+  if (!otroEvento) {
+    location.replace('/panel/app.html');
+    await new Promise(() => {}); // Detiene el arranque mientras redirige.
+  }
+  await data.logout();
+}
 
-const evento = await data.getEvento(leerParametros().slug ?? DEMO_EVENT_SLUG);
+const evento = await data.getEvento(slugPedido ?? DEMO_EVENT_SLUG);
 
 // Modo demo: el evento demo entra directo, sin login.
 if (esDemo(evento)) {

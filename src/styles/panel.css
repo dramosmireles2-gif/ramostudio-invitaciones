@@ -71,7 +71,9 @@
 }
 .franja-demo__texto { font-size: 14px; font-weight: var(--fw-medium); color: var(--pn-tinta); }
 .franja-demo__whatsapp { font-weight: var(--fw-semibold); white-space: nowrap; color: var(--pn-texto); }
+.franja-demo__acciones { display: flex; align-items: center; gap: 8px; flex: none; }
 .franja-demo__reiniciar { min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; flex: none; }
+.franja-demo__salir { min-height: 36px; padding: 0 14px; font-size: 13px; white-space: nowrap; flex: none; }
 
 /* Escritorio: barra lateral de papel y contenido amplio. */
 @media (min-width: 1024px) {
